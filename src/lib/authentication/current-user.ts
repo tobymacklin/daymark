@@ -37,10 +37,10 @@ async function findEmailUser(): Promise<User | null> {
   }
 }
 
-/** For pages and actions that need a user: sends everyone else to onboarding. */
+/** For pages and actions that need a user: sends everyone else to the intro. */
 export async function requireUser(): Promise<User> {
   const user = await getCurrentUser();
-  if (!user) redirect("/onboarding");
+  if (!user) redirect("/");
   return user;
 }
 
