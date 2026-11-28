@@ -27,7 +27,7 @@ export async function migrate(db: Db, dir: string = MIGRATIONS_DIR): Promise<str
   const applied: string[] = [];
   for (const file of files) {
     if (done.has(file)) continue;
-    const sql = await readFile(/* turbopackIgnore: true */ path.join(dir, file), "utf8");
+    const sql = await readFile(path.join(/* turbopackIgnore: true */ dir, file), "utf8");
     await db.transaction(async (tx) => {
       await tx.exec(sql);
       await tx.query("insert into schema_migrations (name) values ($1)", [file]);

@@ -14,7 +14,12 @@ export async function createPostgresDb(connectionString: string): Promise<Db> {
   const pool = new Pool({
     connectionString,
     ssl: connectionString.includes("supabase.co") ? { rejectUnauthorized: false } : undefined,
-    max: 5,
+    // One connection per instance. The hosted app runs as short-lived servers,
+    // and the pooler allows only a small number of session clients.
+    max: 1,
+    idleTimeoutMillis: 20_000,
+    connectionTimeoutMillis: 10_000,
+    allowExitOnIdle: true,
   });
 
   const wrap = (client: SqlClient): Queryable => ({

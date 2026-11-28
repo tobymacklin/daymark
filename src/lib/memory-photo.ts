@@ -14,7 +14,7 @@ export function extensionFor(type: string): "jpg" | "png" | "webp" | null {
   return null;
 }
 
-export function photoFile(value: FormDataEntryValue): File | null {
+export function photoFile(value: FormDataEntryValue | null): File | null {
   if (!(value instanceof File) || value.size <= 0) return null;
   return value;
 }

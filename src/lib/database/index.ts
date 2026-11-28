@@ -1,7 +1,6 @@
 import "server-only";
 import path from "node:path";
 import { migrate } from "./migrate";
-import { createPgliteDb } from "./pglite";
 import { createPostgresDb } from "./postgres";
 import { seedContent } from "./seed";
 import type { Db } from "./types";
@@ -29,6 +28,7 @@ async function open(): Promise<Db> {
 }
 
 async function openLocal(): Promise<Db> {
+  const { createPgliteDb } = await import("./pglite");
   const configured = process.env.DAYMARK_DATA_DIR;
   const cwd = typeof process.cwd === "function" ? process.cwd() : ".";
   const dataDir = path.resolve(
