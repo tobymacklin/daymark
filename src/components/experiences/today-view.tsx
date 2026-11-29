@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { completeDailyExperience, type CompleteState } from "@/app/actions/daily";
+import { pinAchievement } from "@/app/actions/progress";
 import { addMemoryPhoto, type MemoryEditState } from "@/app/actions/memories";
 import { Button } from "@/components/ui/button";
 import { GrowingField } from "@/components/ui/growing-field";
@@ -199,19 +200,43 @@ export function TodayView({
       >
         About Daymark
       </Link>
-      {pinned && pinned.total > 0 ? (
+      {pinned ? (
         <div className="mt-4">
-          <ProgressLog
-            achievementId={pinned.id}
-            slug={pinned.slug}
-            title={pinned.title}
-            collectionSlug={pinned.collectionSlug}
-            total={pinned.total}
-            fields={pinned.fields}
-            entries={pinned.entries}
-            pinned
-            href={`/achieve/${pinned.collectionSlug}/${pinned.slug}`}
-          />
+          {pinned.total > 0 ? (
+            <ProgressLog
+              achievementId={pinned.id}
+              slug={pinned.slug}
+              title={pinned.title}
+              collectionSlug={pinned.collectionSlug}
+              total={pinned.total}
+              fields={pinned.fields}
+              entries={pinned.entries}
+              href={`/achieve/${pinned.collectionSlug}/${pinned.slug}`}
+            />
+          ) : (
+            <div className="rounded-2xl bg-white px-4 py-3">
+              <p className="text-[0.9375rem] font-medium text-ink-soft">Pinned</p>
+              <p className="text-[1.0625rem] font-semibold">{pinned.title}</p>
+              <Link
+                href={`/achieve/${pinned.collectionSlug}/${pinned.slug}`}
+                className="inline-flex min-h-12 items-center text-[1rem] font-medium text-action-green underline-offset-4 hover:underline"
+              >
+                Open achievement
+              </Link>
+            </div>
+          )}
+          <form action={pinAchievement}>
+            <input type="hidden" name="achievementId" value={pinned.id} />
+            <input type="hidden" name="pinned" value="true" />
+            <input type="hidden" name="collectionSlug" value={pinned.collectionSlug} />
+            <input type="hidden" name="slug" value={pinned.slug} />
+            <button
+              type="submit"
+              className="inline-flex min-h-12 items-center text-[1rem] font-medium text-action-green underline-offset-4 hover:underline"
+            >
+              Remove from Today
+            </button>
+          </form>
         </div>
       ) : null}
 

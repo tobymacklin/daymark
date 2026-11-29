@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { addAchievementEntry, pinAchievement, removeAchievementEntry, type ProgressState } from "@/app/actions/progress";
+import { addAchievementEntry, removeAchievementEntry, type ProgressState } from "@/app/actions/progress";
 import { Button } from "@/components/ui/button";
 import { progressPercent, type ProgressEntry, type ProgressFieldName } from "@/features/achievements/progress";
 
@@ -19,7 +19,6 @@ export function ProgressLog({
   total,
   fields,
   entries,
-  pinned,
   href,
 }: {
   achievementId: string;
@@ -29,7 +28,6 @@ export function ProgressLog({
   total: number;
   fields: { name: ProgressFieldName; label: string }[];
   entries: ProgressEntry[];
-  pinned: boolean;
   href?: string;
 }) {
   const [state, action, pending] = useActionState(addAchievementEntry, initial);
@@ -96,15 +94,6 @@ export function ProgressLog({
             </Button>
           </form>
         )}
-        <form action={pinAchievement}>
-          <input type="hidden" name="achievementId" value={achievementId} />
-          <input type="hidden" name="pinned" value={pinned ? "true" : "false"} />
-          <input type="hidden" name="collectionSlug" value={collectionSlug} />
-          <input type="hidden" name="slug" value={slug} />
-          <button type="submit" className="min-h-12 text-[1rem] font-medium text-action-green underline-offset-4 hover:underline">
-            {pinned ? "Remove from Today" : "Pin to Today"}
-          </button>
-        </form>
       </div>
     </details>
   );

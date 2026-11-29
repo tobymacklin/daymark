@@ -8,6 +8,7 @@ import { UnlockForm } from "@/components/achievements/unlock-form";
 import { MemoryNote } from "@/components/memories/memory-note";
 import { getCollection } from "@/features/achievements/service";
 import { getPinned, listProgress, progressGoal } from "@/features/achievements/progress";
+import { pinAchievement } from "@/app/actions/progress";
 import { getMemory } from "@/features/memories/service";
 import { requireUser } from "@/lib/authentication/current-user";
 import { achievementArtSrc } from "@/lib/achievement-art";
@@ -40,7 +41,8 @@ export default async function AchievementDetailPage({ params }: AchievementPageP
       : null;
   const goal = progressGoal(achievement.slug);
   const entries = goal ? await listProgress(db, user.id, achievement.id) : [];
-  const pinned = goal ? await getPinned(db, user.id) : null;
+  const pinned = await getPinned(db, user.id);
+  const isPinned = pinned?.id === achievement.id;
   const lockedReason =
     achievement.state === "locked"
       ? `This comes after ${achievement.prerequisites
@@ -51,12 +53,26 @@ export default async function AchievementDetailPage({ params }: AchievementPageP
 
   return (
     <div>
-      <Link
-        href={`/achieve/${collection.slug}`}
-        className="inline-flex min-h-12 items-center text-[1rem] font-medium text-action-green underline-offset-4 hover:underline"
-      >
-        Back to {label}
-      </Link>
+      <div className="flex items-center justify-between gap-3">
+        <Link
+          href={`/achieve/${collection.slug}`}
+          className="inline-flex min-h-12 items-center text-[1rem] font-medium text-action-green underline-offset-4 hover:underline"
+        >
+          Back to {label}
+        </Link>
+        <form action={pinAchievement}>
+          <input type="hidden" name="achievementId" value={achievement.id} />
+          <input type="hidden" name="pinned" value={isPinned ? "true" : "false"} />
+          <input type="hidden" name="collectionSlug" value={collection.slug} />
+          <input type="hidden" name="slug" value={achievement.slug} />
+          <button
+            type="submit"
+            className="inline-flex min-h-12 items-center text-[1rem] font-medium text-action-green underline-offset-4 hover:underline"
+          >
+            {isPinned ? "Unpin" : "Pin to Today"}
+          </button>
+        </form>
+      </div>
 
       <div className="mt-2 flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:text-left">
         <AchievementArtwork
@@ -124,7 +140,6 @@ export default async function AchievementDetailPage({ params }: AchievementPageP
             total={goal.total}
             fields={goal.fields}
             entries={entries}
-            pinned={pinned?.id === achievement.id}
           />
         </div>
       ) : null}
