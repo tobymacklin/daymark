@@ -412,9 +412,9 @@ export function TodayView({
               <input type="hidden" name="slug" value={pinned.slug} />
               <button
                 type="submit"
-                className="inline-flex min-h-12 items-center text-[1rem] font-medium text-action-green underline-offset-4 hover:underline"
+                className="inline-flex min-h-10 items-center text-[0.875rem] text-ink-soft underline-offset-4 hover:underline"
               >
-                Remove from Today
+                Unpin from today
               </button>
             </form>
           </div>
