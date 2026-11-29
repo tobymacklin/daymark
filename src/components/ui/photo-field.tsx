@@ -9,7 +9,15 @@ const COMPRESS_OVER = 1_500_000;
  * One button opens the phone's own sheet, which offers the camera and the library.
  * The accept value keeps that sheet from being the photo-only picker that hides the camera.
  */
-export function PhotoField({ name = "photo" }: { name?: string }) {
+export function PhotoField({
+  name = "photo",
+  required = false,
+  onChosen,
+}: {
+  name?: string;
+  required?: boolean;
+  onChosen?: (chosen: boolean) => void;
+}) {
   const pickerRef = useRef<HTMLInputElement>(null);
   const chosenRef = useRef<HTMLInputElement>(null);
   const [caption, setCaption] = useState("No photo chosen");
@@ -21,6 +29,7 @@ export function PhotoField({ name = "photo" }: { name?: string }) {
     data.items.add(file);
     chosen.files = data.files;
     setCaption("Photo ready");
+    onChosen?.(true);
   }
 
   async function useFile(file: File | undefined) {
@@ -33,7 +42,7 @@ export function PhotoField({ name = "photo" }: { name?: string }) {
   return (
     <div className="flex flex-col items-start gap-2">
       <span className="text-[0.9375rem] font-medium">
-        Photo <span className="font-normal text-ink-soft">optional</span>
+        Photo{required ? null : <span className="font-normal text-ink-soft"> optional</span>}
       </span>
       <button type="button" className={control} onClick={() => pickerRef.current?.click()}>
         Add a photo

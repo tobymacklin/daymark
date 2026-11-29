@@ -46,7 +46,9 @@ export function UnlockForm({
   listTotal = 0,
 }: UnlockFormProps) {
   const [state, action, pending] = useActionState(unlockSelfReportedAchievement, initial);
+  const photoRequired = collectionSlug === "photographer";
   const [detailsReady, setDetailsReady] = useState(details.length === 0);
+  const [photoReady, setPhotoReady] = useState(!photoRequired);
   const listOpen = listTotal > 0 && listCount < listTotal;
 
   function onInput(event: FormEvent<HTMLFormElement>) {
@@ -149,16 +151,18 @@ export function UnlockForm({
         </span>
         <GrowingField name="note" maxLength={NOTE_MAX_LENGTH} className="bg-white" />
       </label>
-      <PhotoField />
+      <PhotoField required={photoRequired} onChosen={setPhotoReady} />
       <p className="text-[0.9375rem] leading-6 text-ink-soft">
-        A photo and a note can support the accomplishment. Neither is required.
+        {photoRequired
+          ? "A photo is part of this achievement. A note is optional."
+          : "A photo and a note can support the accomplishment. Neither is required."}
       </p>
       {listOpen ? (
         <p className="text-[0.9375rem] leading-6 text-ink-soft">
           Finish the list above before marking this complete.
         </p>
       ) : null}
-      <Button type="submit" disabled={pending || listOpen || !detailsReady} className="w-full sm:w-auto">
+      <Button type="submit" disabled={pending || listOpen || !detailsReady || !photoReady} className="w-full sm:w-auto">
         {pending ? "Saving…" : "Mark complete"}
       </Button>
       {state.error ? (

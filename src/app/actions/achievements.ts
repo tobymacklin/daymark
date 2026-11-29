@@ -46,8 +46,11 @@ export async function unlockSelfReportedAchievement(
   if (!achievementId) return { error: "Missing achievement." };
 
   const db = await getDb();
-  const [achievement] = await db.query<{ slug: string }>(
-    `select slug from achievements where id = $1 and status = 'published'`,
+  const [achievement] = await db.query<{ slug: string; collection_slug: string }>(
+    `select a.slug, c.slug as collection_slug
+     from achievements a
+     join hobby_collections c on c.id = a.collection_id
+     where a.id = $1 and a.status = 'published'`,
     [achievementId],
   );
   if (!achievement) return { error: "That achievement could not be found." };
@@ -67,17 +70,20 @@ export async function unlockSelfReportedAchievement(
     }
   }
 
-  const note = achievementNote(
-    formData.getAll("detailLabel").map(String),
-    formData.getAll("detailValue").map(String),
-    String(formData.get("note") ?? ""),
-  );
   const photo = photoFile(formData.get("photo"));
+  if (achievement.collection_slug === "photographer" && !photo) {
+    return { error: "Add a photo before marking this complete." };
+  }
   if (photo) {
     const problem = photoProblem(photo);
     if (problem) return { error: problem };
   }
 
+  const note = achievementNote(
+    formData.getAll("detailLabel").map(String),
+    formData.getAll("detailValue").map(String),
+    String(formData.get("note") ?? ""),
+  );
   const today = localDateInTimezone(new Date(), user.timezone);
   const result = await unlockAchievement(db, {
     userId: user.id,
