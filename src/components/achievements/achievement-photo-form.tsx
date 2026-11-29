@@ -41,7 +41,7 @@ export function AchievementPhotoForm({
       ) : null}
       {state.saved ? <p className="text-[0.9375rem] text-action-green">Saved with this achievement.</p> : null}
       <Button type="submit" disabled={pending}>
-        {pending ? "Saving…" : "Add photo"}
+        {pending ? "Saving…" : "Save"}
       </Button>
     </form>
   );

@@ -49,7 +49,7 @@ function DailyPhotoAdd({ memoryId }: { memoryId: string }) {
         </p>
       ) : null}
       <Button type="submit" disabled={pending} className="w-full">
-        {pending ? "Saving…" : "Add photo"}
+        {pending ? "Saving…" : "Save"}
       </Button>
     </form>
   );

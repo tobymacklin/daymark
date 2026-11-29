@@ -31,7 +31,7 @@ export function PhotoField({ name = "photo" }: { name?: string }) {
   }
 
   return (
-    <div className="space-y-2">
+    <div className="flex flex-col items-start gap-2">
       <span className="text-[0.9375rem] font-medium">
         Photo <span className="font-normal text-ink-soft">optional</span>
       </span>
