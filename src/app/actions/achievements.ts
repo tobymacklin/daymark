@@ -31,6 +31,7 @@ export type UnlockState = {
   total?: number;
   memoryId?: string;
   photoSaved?: boolean;
+  note?: string | null;
 };
 
 export async function unlockSelfReportedAchievement(
@@ -106,5 +107,6 @@ export async function unlockSelfReportedAchievement(
     total,
     memoryId: result.memoryId ?? undefined,
     photoSaved,
+    note,
   };
 }

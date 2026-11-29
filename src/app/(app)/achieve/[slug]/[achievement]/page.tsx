@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AchievementArtwork } from "@/components/achievements/achievement-artwork";
 import { AchievementPhotoForm } from "@/components/achievements/achievement-photo-form";
+import { ShareCard } from "@/components/share/share-card";
 import { UnlockForm } from "@/components/achievements/unlock-form";
 import { MemoryNote } from "@/components/memories/memory-note";
 import { getCollection } from "@/features/achievements/service";
@@ -126,6 +127,20 @@ export default async function AchievementDetailPage({ params }: AchievementPageP
                 : ""}
               .
             </p>
+            <ShareCard
+              kicker={label}
+              title={achievement.title}
+              line={`${RARITY_LABEL[achievement.rarity]} · ${achievement.xp} XP`}
+              dateLabel={
+                achievement.unlockedAt
+                  ? `Completed ${formatMedium(localDateInTimezone(new Date(achievement.unlockedAt), user.timezone))}`
+                  : null
+              }
+              artworkSrc={achievementArtSrc(achievement.slug)}
+              photoSrc={memory?.imagePath ? `/media/memory/${memory.id}` : null}
+              note={memory?.note ?? null}
+              fileName={`daymark-${achievement.slug}.png`}
+            />
             {memory && !memory.imagePath ? (
               <AchievementPhotoForm
                 memoryId={memory.id}

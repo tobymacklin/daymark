@@ -7,6 +7,7 @@ import { PinImage } from "@/components/achievements/pin-image";
 import { Button } from "@/components/ui/button";
 import { GrowingField } from "@/components/ui/growing-field";
 import { PhotoField } from "@/components/ui/photo-field";
+import { ShareCard } from "@/components/share/share-card";
 import { NOTE_MAX_LENGTH } from "@/features/memories/service";
 import type { DetailField, Rarity } from "../../../supabase/seed/collections";
 
@@ -85,6 +86,17 @@ export function UnlockForm({
             className="mt-4 aspect-video max-h-64 w-full rounded-2xl object-cover"
           />
         ) : null}
+        <div className="mt-4">
+          <ShareCard
+            kicker={collectionLabel}
+            title={title}
+            line={`${rarityLabel} · ${xp} XP`}
+            artworkSrc={artworkSrc}
+            photoSrc={state.photoSaved && state.memoryId ? `/media/memory/${state.memoryId}` : null}
+            note={state.note}
+            fileName="daymark-achievement.png"
+          />
+        </div>
         {state.error ? (
           <p className="mt-3 text-[0.9375rem] text-danger" role="alert">
             {state.error}

@@ -7,6 +7,7 @@ import { addMemoryPhoto, type MemoryEditState } from "@/app/actions/memories";
 import { Button } from "@/components/ui/button";
 import { GrowingField } from "@/components/ui/growing-field";
 import { PhotoField } from "@/components/ui/photo-field";
+import { ShareCard } from "@/components/share/share-card";
 import type { Experience } from "@/features/daily/service";
 import { promptsFor } from "@/features/daily/memory-prompts";
 import { MemoryNote } from "@/components/memories/memory-note";
@@ -242,6 +243,16 @@ export function TodayView({
                   Level reached · {levelUpTitle}
                 </p>
               ) : null}
+              <div className="mt-4">
+                <ShareCard
+                  kicker={numberLabel}
+                  title={displayTitle(active.title)}
+                  line={`Experience completed · ${minutesLabel(active)} · ${active.category}`}
+                  photoSrc={userPhoto}
+                  note={note}
+                  fileName={`daymark-${numberLabel.replace(/\D/g, "")}.png`}
+                />
+              </div>
               {memoryId && !userPhoto ? (
                 <>
                   {photoFailed ? (
