@@ -36,8 +36,14 @@ export function JournalList({ memories }: { memories: Memory[] }) {
         const records = group.items.filter((item) => item.source.type === "achievement");
         return (
           <section key={group.date}>
-        <h2 className="border-b border-forest-ink/10 pb-2 font-display text-[1.5rem] font-semibold leading-tight text-forest-ink">
-          {weekdayName(group.date)}, {monthName(group.date)} {dayOfMonth(group.date)}
+        <h2 className="border-b border-forest-ink/10 pb-2">
+          <span className="block font-display text-[2.25rem] font-semibold leading-none text-forest-ink">
+            {dayOfMonth(group.date)}
+          </span>
+          <span className="mt-1 block text-[1.25rem] font-semibold leading-tight text-forest-ink">
+            {weekdayName(group.date)}
+          </span>
+          <span className="block text-[1rem] leading-tight text-ink-soft">{monthName(group.date)}</span>
         </h2>
             <div className="mt-2 space-y-4">
               {moments.map((memory) => (
