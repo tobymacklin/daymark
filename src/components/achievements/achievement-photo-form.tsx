@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { updatePersonalMemory, type MemoryEditState } from "@/app/actions/memories";
 import { Button } from "@/components/ui/button";
 import { GrowingField } from "@/components/ui/growing-field";
+import { PhotoField } from "@/components/ui/photo-field";
 import { NOTE_MAX_LENGTH } from "@/features/memories/service";
 
 const initial: MemoryEditState = {};
@@ -22,7 +23,7 @@ export function AchievementPhotoForm({
   const [state, action, pending] = useActionState(updatePersonalMemory, initial);
 
   return (
-    <form action={action} className="space-y-3">
+    <form action={action} encType="multipart/form-data" className="space-y-3">
       <input type="hidden" name="memoryId" value={memoryId} />
       <input type="hidden" name="title" value={title} />
       <input type="hidden" name="date" value={date} />
@@ -32,15 +33,7 @@ export function AchievementPhotoForm({
         </span>
         <GrowingField name="note" maxLength={NOTE_MAX_LENGTH} defaultValue={note} className="bg-white" />
       </label>
-      <label className="block space-y-1">
-        <span className="text-[0.9375rem] font-medium">Photo</span>
-        <input
-          name="photo"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="block w-full text-[0.9375rem] file:mr-3 file:min-h-12 file:rounded-xl file:border-0 file:bg-sage file:px-4 file:font-semibold file:text-action-green"
-        />
-      </label>
+      <PhotoField />
       {state.error ? (
         <p className="text-[0.9375rem] text-danger" role="alert">
           {state.error}

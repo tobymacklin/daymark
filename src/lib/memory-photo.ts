@@ -8,7 +8,7 @@ const MAX_BYTES = 4_000_000;
 const copiedProfiles = new Set<string>();
 
 export function extensionFor(type: string): "jpg" | "png" | "webp" | null {
-  if (type === "image/jpeg") return "jpg";
+  if (type === "image/jpeg" || type === "image/jpg") return "jpg";
   if (type === "image/png") return "png";
   if (type === "image/webp") return "webp";
   return null;

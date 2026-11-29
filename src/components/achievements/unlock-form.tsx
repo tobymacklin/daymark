@@ -6,6 +6,7 @@ import { unlockSelfReportedAchievement, type UnlockState } from "@/app/actions/a
 import { PinImage } from "@/components/achievements/pin-image";
 import { Button } from "@/components/ui/button";
 import { GrowingField } from "@/components/ui/growing-field";
+import { PhotoField } from "@/components/ui/photo-field";
 import { NOTE_MAX_LENGTH } from "@/features/memories/service";
 import type { DetailField, Rarity } from "../../../supabase/seed/collections";
 
@@ -94,7 +95,7 @@ export function UnlockForm({
   }
 
   return (
-    <form action={action} className="space-y-3">
+    <form action={action} encType="multipart/form-data" className="space-y-3">
       <input type="hidden" name="achievementId" value={achievementId} />
       <input type="hidden" name="collectionSlug" value={collectionSlug} />
       {details.map((detail) => (
@@ -121,17 +122,7 @@ export function UnlockForm({
         </span>
         <GrowingField name="note" maxLength={NOTE_MAX_LENGTH} className="bg-white" />
       </label>
-      <label className="block space-y-1">
-        <span className="text-[0.9375rem] font-medium">
-          Photo <span className="font-normal text-ink-soft">optional</span>
-        </span>
-        <input
-          name="photo"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="block w-full text-[0.9375rem] file:mr-3 file:min-h-12 file:rounded-xl file:border-0 file:bg-sage file:px-4 file:font-semibold file:text-action-green"
-        />
-      </label>
+      <PhotoField />
       <p className="text-[0.9375rem] leading-6 text-ink-soft">
         A photo and a note can support the accomplishment. Neither is required.
       </p>

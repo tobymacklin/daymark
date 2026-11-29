@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { completeDailyExperience, type CompleteState } from "@/app/actions/daily";
 import { Button } from "@/components/ui/button";
+import { PhotoField } from "@/components/ui/photo-field";
 import type { Experience } from "@/features/daily/service";
 import { NOTE_MAX_LENGTH } from "@/features/memories/service";
 
@@ -41,7 +42,7 @@ export function CompleteForm({ primary, alternative }: CompleteFormProps) {
           ) : null}
         </div>
       ) : (
-        <form action={action} className="space-y-5">
+        <form action={action} encType="multipart/form-data" className="space-y-5">
           <input type="hidden" name="method" value={method} />
           <div>
             <p className="text-xs font-medium uppercase tracking-[0.14em] text-forest-ink/55">
@@ -95,15 +96,7 @@ export function CompleteForm({ primary, alternative }: CompleteFormProps) {
             </button>
           ) : null}
 
-          <label className="block space-y-2">
-            <span className="text-sm font-medium">Photo (optional)</span>
-            <input
-              name="photo"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              className="block w-full text-sm file:mr-3 file:rounded-[var(--radius-control)] file:border-0 file:bg-warm-cream file:px-3 file:py-2 file:font-medium file:text-forest-ink"
-            />
-          </label>
+          <PhotoField />
 
           <label className="block space-y-2">
             <span className="text-sm font-medium">Add a note (optional)</span>

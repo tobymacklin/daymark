@@ -6,6 +6,7 @@ import { completeDailyExperience, type CompleteState } from "@/app/actions/daily
 import { addMemoryPhoto, type MemoryEditState } from "@/app/actions/memories";
 import { Button } from "@/components/ui/button";
 import { GrowingField } from "@/components/ui/growing-field";
+import { PhotoField } from "@/components/ui/photo-field";
 import type { Experience } from "@/features/daily/service";
 import { promptsFor } from "@/features/daily/memory-prompts";
 import { MemoryNote } from "@/components/memories/memory-note";
@@ -33,29 +34,13 @@ type TodayViewProps = {
 
 const photoInitial: MemoryEditState = {};
 
-function OptionalPhotoField() {
-  return (
-    <label className="block space-y-1">
-      <span className="text-[0.9375rem] font-medium">
-        Photo <span className="font-normal text-ink-soft">optional</span>
-      </span>
-      <input
-        name="photo"
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        className="block w-full text-[0.9375rem] file:mr-3 file:min-h-12 file:rounded-xl file:border-0 file:bg-sage file:px-4 file:font-semibold file:text-action-green"
-      />
-    </label>
-  );
-}
-
 function DailyPhotoAdd({ memoryId }: { memoryId: string }) {
   const [state, action, pending] = useActionState(addMemoryPhoto, photoInitial);
 
   return (
-    <form action={action} className="mt-3 space-y-2">
+    <form action={action} encType="multipart/form-data" className="mt-3 space-y-2">
       <input type="hidden" name="memoryId" value={memoryId} />
-      <OptionalPhotoField />
+      <PhotoField />
       <p className="text-[0.9375rem] leading-6 text-ink-soft">A photo can sit with this moment. It is never required.</p>
       {state.error ? (
         <p className="text-[0.9375rem] text-danger" role="alert">
@@ -287,7 +272,7 @@ export function TodayView({
               ) : null}
             </div>
           ) : (
-            <form action={action} className="mt-4 space-y-3">
+            <form action={action} encType="multipart/form-data" className="mt-4 space-y-3">
               <input type="hidden" name="method" value={method} />
               {method === "alternative" ? (
                 <p className="text-[0.9375rem] font-medium text-action-green">Accessible alternative</p>
@@ -317,7 +302,7 @@ export function TodayView({
                   </label>
                 ))}
               </fieldset>
-              <OptionalPhotoField />
+              <PhotoField />
               <p className="text-[0.9375rem] leading-6 text-ink-soft">
                 A photo can sit with this moment. It is never required.
               </p>

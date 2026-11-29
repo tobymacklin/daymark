@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { updatePersonalMemory, type MemoryEditState } from "@/app/actions/memories";
 import { Button } from "@/components/ui/button";
+import { PhotoField } from "@/components/ui/photo-field";
 import type { Memory } from "@/features/memories/service";
 import { MemoryNote } from "@/components/memories/memory-note";
 import { NOTE_MAX_LENGTH } from "@/features/memories/service";
@@ -104,7 +105,7 @@ function MemoryBody({ memory, prominent }: { memory: Memory; prominent: boolean 
 
   if (editing) {
     return (
-      <form action={action} className="mt-2 space-y-3">
+      <form action={action} encType="multipart/form-data" className="mt-2 space-y-3">
         <input type="hidden" name="memoryId" value={memory.id} />
         <label className="block space-y-1">
           <span className="text-[0.9375rem] font-medium">Title</span>
@@ -136,15 +137,7 @@ function MemoryBody({ memory, prominent }: { memory: Memory; prominent: boolean 
             className="w-full rounded-xl border border-forest-ink/15 bg-white px-3 py-2 text-[1.0625rem] leading-7 outline-none focus-visible:ring-2 focus-visible:ring-action-green"
           />
         </label>
-        <label className="block space-y-1">
-          <span className="text-[0.9375rem] font-medium">Photo</span>
-          <input
-            name="photo"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className="block w-full text-[0.9375rem] file:mr-3 file:min-h-12 file:rounded-xl file:border-0 file:bg-sage file:px-4 file:font-semibold file:text-action-green"
-          />
-        </label>
+        <PhotoField />
         {state.error ? (
           <p className="text-[0.9375rem] text-danger" role="alert">
             {state.error}
