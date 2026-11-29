@@ -74,17 +74,12 @@ export default async function AchievementDetailPage({ params }: AchievementPageP
 
       <section className="mt-5">
         <h2 className="text-[1.0625rem] font-semibold">What you do</h2>
-        <p className="mt-1 text-[1.35rem] font-semibold leading-snug">{achievement.description}</p>
-        {achievement.criteria.length > 0 ? (
-          <ul className="mt-3 space-y-1.5 text-[1.0625rem] leading-7">
-            {achievement.criteria.map((item) => (
-              <li key={item} className="flex gap-3">
-                <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-forest-ink/35" aria-hidden />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <ul className="mt-1 list-disc space-y-1 pl-5 text-[1.0625rem] leading-7">
+          <li>{achievement.description}</li>
+          {achievement.criteria.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
       </section>
 
       <dl className="mt-5 grid gap-3 text-[1.0625rem] sm:grid-cols-2">
