@@ -82,7 +82,7 @@ function Moment({ memory }: { memory: Memory }) {
     <article>
       <p className="text-[0.8125rem] font-medium tracking-wide text-ink-soft">MOMENT</p>
       <MemoryPhoto memory={memory} />
-      <MemoryBody memory={memory} prominent />
+      <MemoryBody memory={memory} prominent editLabel="Edit memory" saveLabel="Save memory" />
     </article>
   );
 }
@@ -96,7 +96,7 @@ function Record({ memory }: { memory: Memory }) {
     <li className="py-3">
       <p className="text-[0.8125rem] font-medium tracking-wide text-ink-soft">{hobby.toUpperCase()} ACHIEVEMENT</p>
       <MemoryPhoto memory={memory} />
-      <MemoryBody memory={memory} prominent={false} />
+      <MemoryBody memory={memory} prominent={false} editLabel="Edit achievement" saveLabel="Save achievement" />
       <Link
         href={`/achieve/${memory.source.collectionSlug}/${memory.source.achievementSlug}`}
         className="mt-1 inline-flex min-h-12 items-center text-[0.9375rem] text-action-green underline-offset-4 hover:underline"
@@ -107,7 +107,17 @@ function Record({ memory }: { memory: Memory }) {
   );
 }
 
-function MemoryBody({ memory, prominent }: { memory: Memory; prominent: boolean }) {
+function MemoryBody({
+  memory,
+  prominent,
+  editLabel,
+  saveLabel,
+}: {
+  memory: Memory;
+  prominent: boolean;
+  editLabel: string;
+  saveLabel: string;
+}) {
   const [editing, setEditing] = useState(false);
   const [state, action, pending] = useActionState(updatePersonalMemory, initial);
 
@@ -154,7 +164,7 @@ function MemoryBody({ memory, prominent }: { memory: Memory; prominent: boolean 
         {state.saved ? <p className="text-[0.9375rem] text-action-green">Saved.</p> : null}
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={pending}>
-            {pending ? "Saving…" : "Save memory"}
+            {pending ? "Saving…" : saveLabel}
           </Button>
           <Button type="button" variant="ghost" onClick={() => setEditing(false)}>
             Close
@@ -179,7 +189,7 @@ function MemoryBody({ memory, prominent }: { memory: Memory; prominent: boolean 
         onClick={() => setEditing(true)}
         className="mt-1 inline-flex min-h-12 items-center text-[1rem] font-semibold text-action-green underline-offset-4 hover:underline"
       >
-        Edit memory
+        {editLabel}
       </button>
     </div>
   );
