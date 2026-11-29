@@ -70,7 +70,7 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
         title: "First Chapter",
         description: "Finish your first tracked book.",
         criteria: [
-          "You read or listened to one whole book, start to finish.",
+          "Read or listen to one whole book, from the first page to the last.",
           "Any length, any format, any genre.",
         ],
         rarity: "bronze",
@@ -84,7 +84,7 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
         title: "Off the Usual Shelf",
         description: "Read a book from a genre you never choose.",
         criteria: [
-          "The book belongs to a genre you have not read in the last few years.",
+          "Read a book from a genre you never choose.",
           "You finished it, whether or not you enjoyed it.",
         ],
         rarity: "bronze",
@@ -98,7 +98,7 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
         title: "Word of Mouth",
         description: "Read a book a friend recommended to you.",
         criteria: [
-          "Someone you know recommended it to you personally.",
+          "Read the book a friend recommended.",
           "You finished it and told them what you thought.",
         ],
         rarity: "bronze",
@@ -112,8 +112,8 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
         title: "Second Wind",
         description: "Finish a book you once abandoned.",
         criteria: [
-          "You had started this book before and given up.",
-          "This time you reached the last page.",
+          "Read the book you once put down, through to the last page.",
+          "You had started it before and given up.",
         ],
         rarity: "bronze",
         time: "One to three weeks",
@@ -126,8 +126,8 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
         title: "Old Soul",
         description: "Read a classic novel.",
         criteria: [
-          "The novel was first published at least a hundred years ago.",
-          "You read the full text, not an abridged edition.",
+          "Read the classic novel in full, not an abridged edition.",
+          "It was first published at least a hundred years ago.",
         ],
         rarity: "silver",
         time: "Two to six weeks",
@@ -140,8 +140,8 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
         title: "In Translation",
         description: "Read a book originally written in another language.",
         criteria: [
-          "The book was first written in a language other than the one you read it in.",
-          "You know which language, and who translated it.",
+          "Read the book in translation.",
+          "It was first written in another language, and you know who translated it.",
         ],
         rarity: "silver",
         time: "Two to four weeks",
@@ -154,6 +154,7 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
         title: "New Territory",
         description: "Finish a nonfiction book about a subject you know nothing about.",
         criteria: [
+          "Read the nonfiction book from start to finish.",
           "The subject was unfamiliar to you when you started.",
           "You can now explain one idea from it to someone else.",
         ],
@@ -168,7 +169,7 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
         title: "Double Digits",
         description: "Finish ten books.",
         criteria: [
-          "Ten complete books since you started keeping track.",
+          "Read ten books.",
           "Rereads count once each.",
         ],
         rarity: "gold",
@@ -183,7 +184,7 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
         title: "Five Shelves",
         description: "Read books from five different genres.",
         criteria: [
-          "Five finished books, each from a different genre.",
+          "Read five books, each from a different genre.",
           "At least two of the genres were new to you.",
         ],
         rarity: "platinum",
@@ -198,7 +199,7 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
         title: "The Long Read",
         description: "Read fifty books over time.",
         criteria: [
-          "Fifty complete books since you started keeping track.",
+          "Read fifty books over time.",
           "There is no deadline. This one is meant to take years.",
         ],
         rarity: "legendary",

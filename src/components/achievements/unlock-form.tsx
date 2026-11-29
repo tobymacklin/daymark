@@ -19,6 +19,7 @@ type UnlockFormProps = {
   rarityLabel: string;
   xp: number;
   collectionLabel: string;
+  recordBook?: boolean;
 };
 
 const initial: UnlockState = {};
@@ -34,6 +35,7 @@ export function UnlockForm({
   rarityLabel,
   xp,
   collectionLabel,
+  recordBook = false,
 }: UnlockFormProps) {
   const [state, action, pending] = useActionState(unlockSelfReportedAchievement, initial);
 
@@ -94,6 +96,32 @@ export function UnlockForm({
     <form action={action} className="space-y-3">
       <input type="hidden" name="achievementId" value={achievementId} />
       <input type="hidden" name="collectionSlug" value={collectionSlug} />
+      {recordBook ? (
+        <>
+          <label className="block space-y-1">
+            <span className="text-[0.9375rem] font-medium">
+              Title <span className="font-normal text-ink-soft">optional</span>
+            </span>
+            <input
+              name="bookTitle"
+              maxLength={200}
+              autoComplete="off"
+              className="w-full min-h-12 rounded-xl border border-forest-ink/15 bg-white px-3 text-[1.0625rem] outline-none focus-visible:ring-2 focus-visible:ring-action-green"
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className="text-[0.9375rem] font-medium">
+              Author <span className="font-normal text-ink-soft">optional</span>
+            </span>
+            <input
+              name="bookAuthor"
+              maxLength={200}
+              autoComplete="off"
+              className="w-full min-h-12 rounded-xl border border-forest-ink/15 bg-white px-3 text-[1.0625rem] outline-none focus-visible:ring-2 focus-visible:ring-action-green"
+            />
+          </label>
+        </>
+      ) : null}
       <label className="block space-y-1">
         <span className="text-[0.9375rem] font-medium">
           Note <span className="font-normal text-ink-soft">optional</span>

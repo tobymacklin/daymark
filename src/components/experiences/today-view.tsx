@@ -202,6 +202,12 @@ export function TodayView({
       <p className="text-[0.9375rem] text-ink-soft">{dateLabel}</p>
       <h1 className="mt-0.5 font-display text-[1.75rem] font-semibold leading-tight tracking-tight">{greeting}</h1>
       <p className="text-[1.0625rem] text-ink-soft">Make a little time for life.</p>
+      <details className="mt-2">
+        <summary className="cursor-pointer text-[1rem] font-medium text-action-green">Why this?</summary>
+        <p className="mt-1 max-w-xl text-[1.0625rem] leading-7 text-ink-soft">
+          One small experience you have not done before gives today something distinct to remember.
+        </p>
+      </details>
 
       <article className="mt-4 overflow-hidden rounded-2xl bg-white">
         {photo ? (
@@ -306,10 +312,11 @@ export function TodayView({
                   <label key={prompt.label} className="block space-y-1">
                     <span className="text-[0.9375rem] font-medium">{prompt.label}</span>
                     <input type="hidden" name="detailLabel" value={prompt.label} />
-                    <input
+                    <textarea
                       name="detailValue"
+                      rows={3}
                       maxLength={240}
-                      className="w-full min-h-12 rounded-xl border border-forest-ink/15 bg-paper px-3 text-[1.0625rem] outline-none focus-visible:ring-2 focus-visible:ring-action-green"
+                      className="w-full resize-y rounded-xl border border-forest-ink/15 bg-paper px-3 py-2 text-[1.0625rem] leading-7 outline-none focus-visible:ring-2 focus-visible:ring-action-green"
                     />
                   </label>
                 ))}

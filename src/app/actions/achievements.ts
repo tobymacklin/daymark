@@ -8,6 +8,17 @@ import { photoFile, photoProblem, writeMemoryPhoto } from "@/lib/memory-photo";
 import { getCollection, unlockAchievement } from "@/features/achievements/service";
 import { NOTE_MAX_LENGTH, setMemoryImage } from "@/features/memories/service";
 
+function bookRecord(title: string, author: string, note: string): string | null {
+  const line = (label: string, value: string, max: number) => {
+    const cleaned = value.trim().replace(/\s+/g, " ").slice(0, max);
+    return cleaned ? `${label}: ${cleaned}` : null;
+  };
+  const lines = [line("Title", title, 200), line("Author", author, 200), line("Note", note, NOTE_MAX_LENGTH)].filter(
+    (item): item is string => item !== null,
+  );
+  return lines.length > 0 ? lines.join("\n") : null;
+}
+
 export type UnlockState = {
   error?: string;
   xpAwarded?: number;
@@ -29,7 +40,12 @@ export async function unlockSelfReportedAchievement(
   if (!achievementId) return { error: "Missing achievement." };
 
   const noteRaw = String(formData.get("note") ?? "");
-  const note = noteRaw.trim() ? noteRaw.trim().slice(0, NOTE_MAX_LENGTH) : null;
+  const note =
+    collectionSlug === "bookworm"
+      ? bookRecord(String(formData.get("bookTitle") ?? ""), String(formData.get("bookAuthor") ?? ""), noteRaw)
+      : noteRaw.trim()
+        ? noteRaw.trim().slice(0, NOTE_MAX_LENGTH)
+        : null;
   const photo = photoFile(formData.get("photo"));
   if (photo) {
     const problem = photoProblem(photo);

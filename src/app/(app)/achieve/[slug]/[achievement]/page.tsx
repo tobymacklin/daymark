@@ -148,6 +148,7 @@ export default async function AchievementDetailPage({ params }: AchievementPageP
             rarityLabel={RARITY_LABEL[achievement.rarity]}
             xp={achievement.xp}
             collectionLabel={label}
+            recordBook={collection.slug === "bookworm"}
           />
         )}
       </div>
