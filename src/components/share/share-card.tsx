@@ -51,7 +51,6 @@ export function ShareCard({
       artworkSrc,
       photoSrc: includePhoto ? photoSrc : null,
       note: includeNote ? note : null,
-      site: siteLabel(),
     })
       .then(() => {
         if (!cancel) {
@@ -145,7 +144,6 @@ type CardDraw = {
   artworkSrc?: string | null;
   photoSrc?: string | null;
   note?: string | null;
-  site: string;
 };
 
 async function drawCard(canvas: HTMLCanvasElement, card: CardDraw) {
@@ -181,7 +179,7 @@ async function drawCard(canvas: HTMLCanvasElement, card: CardDraw) {
   if (card.dateLabel) height += 56;
   if (photo) height += 500;
   if (noteLines.length > 0) height += 28 + noteLines.length * 52;
-  height += 72 + taglines.length * 48 + 88;
+  height += 72 + taglines.length * 48 + 56;
 
   canvas.width = WIDTH;
   canvas.height = height;
@@ -248,7 +246,7 @@ async function drawCard(canvas: HTMLCanvasElement, card: CardDraw) {
     }
   }
 
-  y = Math.max(y + 48, height - (64 + taglines.length * 48 + 56));
+  y = Math.max(y + 48, height - (36 + taglines.length * 48 + 48));
   ctx.strokeStyle = "rgba(32, 43, 37, 0.12)";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -263,9 +261,6 @@ async function drawCard(canvas: HTMLCanvasElement, card: CardDraw) {
     ctx.fillText(tag, 80, y);
     y += 48;
   }
-  ctx.fillStyle = SOFT;
-  ctx.font = `500 30px ${body}`;
-  ctx.fillText(card.site, 80, y + 8);
 }
 
 function fontFamily(className: string): string {
@@ -276,12 +271,6 @@ function fontFamily(className: string): string {
   const family = getComputedStyle(probe).fontFamily || "sans-serif";
   probe.remove();
   return family;
-}
-
-function siteLabel(): string {
-  const host = window.location.host;
-  if (host.startsWith("localhost") || host.startsWith("127.")) return "daymark";
-  return host;
 }
 
 function loadOptional(src: string): Promise<HTMLImageElement | null> {
