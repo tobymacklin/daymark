@@ -10,6 +10,7 @@ import type { Rarity } from "../../../supabase/seed/collections";
 export type BoardItem = {
   slug: string;
   title: string;
+  task: string;
   rarity: Rarity;
   xp: number;
   state: "unlocked" | "available" | "locked";
@@ -165,6 +166,7 @@ function AchievementRow({ item, collectionSlug }: { item: BoardItem; collectionS
       <PinImage src={item.art} title={item.title} size="list" earned={item.state === "unlocked"} rarity={item.rarity} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[1.0625rem] font-medium">{item.title}</span>
+        <span className="mt-0.5 block text-[0.9375rem] leading-5 text-ink-soft">{item.task}</span>
         <XpLine label={RARITY_LABEL[item.rarity]} xp={item.xp} />
       </span>
       <span className="text-[0.875rem] text-ink-soft">{statusLabel(item.state)}</span>

@@ -51,6 +51,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
         items={collection.achievements.map((achievement) => ({
           slug: achievement.slug,
           title: achievement.title,
+          task: achievement.description,
           rarity: achievement.rarity,
           xp: achievement.xp,
           state: achievement.state,

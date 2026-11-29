@@ -68,11 +68,8 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
       {
         slug: "first-chapter",
         title: "First Chapter",
-        description: "Finish your first tracked book.",
-        criteria: [
-          "Read or listen to one whole book, from the first page to the last.",
-          "Any length, any format, any genre.",
-        ],
+        description: "Read one whole book, from the first page to the last.",
+        criteria: ["Any length, any format, any genre."],
         rarity: "bronze",
         time: "A few evenings to a few weeks",
         cost: "Free with a library card",
@@ -83,10 +80,7 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
         slug: "off-the-usual-shelf",
         title: "Off the Usual Shelf",
         description: "Read a book from a genre you never choose.",
-        criteria: [
-          "Read a book from a genre you never choose.",
-          "You finished it, whether or not you enjoyed it.",
-        ],
+        criteria: ["You finished it, whether or not you enjoyed it."],
         rarity: "bronze",
         time: "One to three weeks",
         cost: "Free with a library card",
@@ -96,11 +90,8 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
       {
         slug: "word-of-mouth",
         title: "Word of Mouth",
-        description: "Read a book a friend recommended to you.",
-        criteria: [
-          "Read the book a friend recommended.",
-          "You finished it and told them what you thought.",
-        ],
+        description: "Read a book a friend recommended.",
+        criteria: ["You finished it and told them what you thought."],
         rarity: "bronze",
         time: "One to three weeks",
         cost: "Free if borrowed",
@@ -110,11 +101,8 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
       {
         slug: "second-wind",
         title: "Second Wind",
-        description: "Finish a book you once abandoned.",
-        criteria: [
-          "Read the book you once put down, through to the last page.",
-          "You had started it before and given up.",
-        ],
+        description: "Finish the book you once put down.",
+        criteria: ["You had started it before and given up."],
         rarity: "bronze",
         time: "One to three weeks",
         cost: "Free: you probably still own it",
@@ -124,11 +112,8 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
       {
         slug: "old-soul",
         title: "Old Soul",
-        description: "Read a classic novel.",
-        criteria: [
-          "Read the classic novel in full, not an abridged edition.",
-          "It was first published at least a hundred years ago.",
-        ],
+        description: "Read a classic novel in full, not an abridged edition.",
+        criteria: ["It was first published at least a hundred years ago."],
         rarity: "silver",
         time: "Two to six weeks",
         cost: "Free: most classics are in the public domain",
@@ -138,11 +123,8 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
       {
         slug: "in-translation",
         title: "In Translation",
-        description: "Read a book originally written in another language.",
-        criteria: [
-          "Read the book in translation.",
-          "It was first written in another language, and you know who translated it.",
-        ],
+        description: "Read a book that was first written in another language.",
+        criteria: ["You know the original language and who translated it."],
         rarity: "silver",
         time: "Two to four weeks",
         cost: "Free with a library card",
@@ -152,11 +134,10 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
       {
         slug: "new-territory",
         title: "New Territory",
-        description: "Finish a nonfiction book about a subject you know nothing about.",
+        description: "Read a nonfiction book about a subject you know nothing about.",
         criteria: [
-          "Read the nonfiction book from start to finish.",
           "The subject was unfamiliar to you when you started.",
-          "You can now explain one idea from it to someone else.",
+          "You can explain one idea from it to someone else.",
         ],
         rarity: "silver",
         time: "Two to four weeks",
@@ -167,11 +148,8 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
       {
         slug: "double-digits",
         title: "Double Digits",
-        description: "Finish ten books.",
-        criteria: [
-          "Read ten books.",
-          "Rereads count once each.",
-        ],
+        description: "Read ten books.",
+        criteria: ["Rereads count once each."],
         rarity: "gold",
         time: "Several months",
         cost: "Free with a library card",
@@ -182,11 +160,8 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
       {
         slug: "five-shelves",
         title: "Five Shelves",
-        description: "Read books from five different genres.",
-        criteria: [
-          "Read five books, each from a different genre.",
-          "At least two of the genres were new to you.",
-        ],
+        description: "Read five books, each from a different genre.",
+        criteria: ["At least two of the genres were new to you."],
         rarity: "platinum",
         time: "Several months",
         cost: "Free with a library card",
@@ -197,11 +172,8 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
       {
         slug: "the-long-read",
         title: "The Long Read",
-        description: "Read fifty books over time.",
-        criteria: [
-          "Read fifty books over time.",
-          "There is no deadline. This one is meant to take years.",
-        ],
+        description: "Read fifty books. There is no deadline.",
+        criteria: ["This one is meant to take years."],
         rarity: "legendary",
         time: "Years",
         cost: "Free with a library card",
@@ -503,7 +475,7 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
       {
         slug: "the-portfolio",
         title: "The Portfolio",
-        description: "Develop a personal photography portfolio.",
+        description: "Choose at least twelve of your photographs, put them in order, and show them to someone.",
         criteria: [
           "At least twelve photographs you chose as your best.",
           "Put in a deliberate order, in an album, a folder or a printed book.",
