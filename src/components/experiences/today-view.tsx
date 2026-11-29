@@ -7,7 +7,9 @@ import { addMemoryPhoto, type MemoryEditState } from "@/app/actions/memories";
 import { Button } from "@/components/ui/button";
 import { GrowingField } from "@/components/ui/growing-field";
 import { PhotoField } from "@/components/ui/photo-field";
+import { ProgressLog } from "@/components/achievements/progress-log";
 import { ShareCard } from "@/components/share/share-card";
+import type { PinnedAchievement } from "@/features/achievements/progress";
 import type { Experience } from "@/features/daily/service";
 import { promptsFor } from "@/features/daily/memory-prompts";
 import { MemoryNote } from "@/components/memories/memory-note";
@@ -31,6 +33,7 @@ type TodayViewProps = {
   celebrate: boolean;
   levelUpTitle: string | null;
   photoFailed: boolean;
+  pinned: PinnedAchievement | null;
 };
 
 const photoInitial: MemoryEditState = {};
@@ -177,6 +180,7 @@ export function TodayView({
   celebrate,
   levelUpTitle,
   photoFailed,
+  pinned,
 }: TodayViewProps) {
   const [method, setMethod] = useState<"primary" | "alternative">("primary");
   const [started, setStarted] = useState(false);
@@ -189,12 +193,27 @@ export function TodayView({
       <p className="text-[0.9375rem] text-ink-soft">{dateLabel}</p>
       <h1 className="mt-0.5 font-display text-[1.75rem] font-semibold leading-tight tracking-tight">{greeting}</h1>
       <p className="text-[1.0625rem] text-ink-soft">Make a little time for life.</p>
-      <details className="mt-2">
-        <summary className="cursor-pointer text-[1rem] font-medium text-action-green">Why this?</summary>
-        <p className="mt-1 max-w-xl text-[1.0625rem] leading-7 text-ink-soft">
-          One small experience you have not done before gives today something distinct to remember.
-        </p>
-      </details>
+      <Link
+        href="/about"
+        className="mt-2 inline-flex min-h-12 items-center text-[1rem] font-medium text-action-green underline-offset-4 hover:underline"
+      >
+        About Daymark
+      </Link>
+      {pinned && pinned.total > 0 ? (
+        <div className="mt-4">
+          <ProgressLog
+            achievementId={pinned.id}
+            slug={pinned.slug}
+            title={pinned.title}
+            collectionSlug={pinned.collectionSlug}
+            total={pinned.total}
+            fields={pinned.fields}
+            entries={pinned.entries}
+            pinned
+            href={`/achieve/${pinned.collectionSlug}/${pinned.slug}`}
+          />
+        </div>
+      ) : null}
 
       <article className="mt-4 overflow-hidden rounded-2xl bg-white">
         {photo ? (

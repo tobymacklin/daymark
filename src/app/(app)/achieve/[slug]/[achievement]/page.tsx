@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AchievementArtwork } from "@/components/achievements/achievement-artwork";
+import { ProgressLog } from "@/components/achievements/progress-log";
 import { AchievementPhotoForm } from "@/components/achievements/achievement-photo-form";
 import { ShareCard } from "@/components/share/share-card";
 import { UnlockForm } from "@/components/achievements/unlock-form";
 import { MemoryNote } from "@/components/memories/memory-note";
 import { getCollection } from "@/features/achievements/service";
+import { getPinned, listProgress, progressGoal } from "@/features/achievements/progress";
 import { getMemory } from "@/features/memories/service";
 import { requireUser } from "@/lib/authentication/current-user";
 import { achievementArtSrc } from "@/lib/achievement-art";
@@ -36,6 +38,9 @@ export default async function AchievementDetailPage({ params }: AchievementPageP
     achievement.state === "unlocked" && achievement.memoryId
       ? await getMemory(db, user.id, achievement.memoryId)
       : null;
+  const goal = progressGoal(achievement.slug);
+  const entries = goal ? await listProgress(db, user.id, achievement.id) : [];
+  const pinned = goal ? await getPinned(db, user.id) : null;
   const lockedReason =
     achievement.state === "locked"
       ? `This comes after ${achievement.prerequisites
@@ -107,6 +112,21 @@ export default async function AchievementDetailPage({ params }: AchievementPageP
 
       {achievement.safetyNotes ? (
         <p className="mt-4 rounded-xl bg-sage px-3 py-2 text-[1rem] leading-6">{achievement.safetyNotes}</p>
+      ) : null}
+
+      {goal ? (
+        <div className="mt-5">
+          <ProgressLog
+            achievementId={achievement.id}
+            slug={achievement.slug}
+            title={achievement.title}
+            collectionSlug={collection.slug}
+            total={goal.total}
+            fields={goal.fields}
+            entries={entries}
+            pinned={pinned?.id === achievement.id}
+          />
+        </div>
       ) : null}
 
       <div className="mt-5">

@@ -9,7 +9,7 @@ import type { Memory } from "@/features/memories/service";
 import { MemoryNote } from "@/components/memories/memory-note";
 import { NOTE_MAX_LENGTH } from "@/features/memories/service";
 import { hobbyName } from "@/lib/artwork";
-import { formatWeekdayDate, type LocalDate } from "@/lib/dates";
+import { dayOfMonth, monthName, weekdayName, type LocalDate } from "@/lib/dates";
 
 const initial: MemoryEditState = {};
 
@@ -36,9 +36,17 @@ export function JournalList({ memories }: { memories: Memory[] }) {
         const records = group.items.filter((item) => item.source.type === "achievement");
         return (
           <section key={group.date}>
-            <h2 className="text-[0.8125rem] font-medium tracking-wide text-ink-soft">
-              {formatWeekdayDate(group.date).toUpperCase()}
-            </h2>
+        <h2 className="flex items-baseline gap-3 border-b border-forest-ink/10 pb-2">
+          <span className="font-display text-[2.25rem] font-semibold leading-none text-forest-ink">
+            {dayOfMonth(group.date)}
+          </span>
+          <span>
+            <span className="block text-[1.25rem] font-semibold leading-tight text-forest-ink">
+              {weekdayName(group.date)}
+            </span>
+            <span className="block text-[1rem] leading-tight text-ink-soft">{monthName(group.date)}</span>
+          </span>
+        </h2>
             <div className="mt-2 space-y-4">
               {moments.map((memory) => (
                 <Moment key={memory.id} memory={memory} />

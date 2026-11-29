@@ -5,6 +5,7 @@ import { getDb } from "@/lib/database";
 import { DAILY_XP, getToday } from "@/features/daily/service";
 import { getMemory } from "@/features/memories/service";
 import { getDueReview } from "@/features/recall/service";
+import { getPinned } from "@/features/achievements/progress";
 import { getCompletionDates, getUserStats } from "@/features/progression/service";
 import { levelForXp } from "@/features/progression/levels";
 import { formatWeekdayDate, greetingForHour, hourInTimezone, localDateInTimezone } from "@/lib/dates";
@@ -65,6 +66,7 @@ export default async function TodayPage({ searchParams }: TodayPageProps) {
       celebrate={celebrate}
       levelUpTitle={levelUpTitle}
       photoFailed={params.photo === "failed"}
+      pinned={await getPinned(db, user.id)}
     />
   );
 }
