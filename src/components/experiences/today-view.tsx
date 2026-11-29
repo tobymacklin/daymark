@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { completeDailyExperience, type CompleteState } from "@/app/actions/daily";
+import { addMemoryPhoto, type MemoryEditState } from "@/app/actions/memories";
 import { Button } from "@/components/ui/button";
 import type { Experience } from "@/features/daily/service";
 import { promptsFor } from "@/features/daily/memory-prompts";
@@ -26,7 +27,46 @@ type TodayViewProps = {
   rewardXp: number | null;
   celebrate: boolean;
   levelUpTitle: string | null;
+  photoFailed: boolean;
 };
+
+const photoInitial: MemoryEditState = {};
+
+function OptionalPhotoField() {
+  return (
+    <label className="block space-y-1">
+      <span className="text-[0.9375rem] font-medium">
+        Photo <span className="font-normal text-ink-soft">optional</span>
+      </span>
+      <input
+        name="photo"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="block w-full text-[0.9375rem] file:mr-3 file:min-h-12 file:rounded-xl file:border-0 file:bg-sage file:px-4 file:font-semibold file:text-action-green"
+      />
+    </label>
+  );
+}
+
+function DailyPhotoAdd({ memoryId }: { memoryId: string }) {
+  const [state, action, pending] = useActionState(addMemoryPhoto, photoInitial);
+
+  return (
+    <form action={action} className="mt-3 space-y-2">
+      <input type="hidden" name="memoryId" value={memoryId} />
+      <OptionalPhotoField />
+      <p className="text-[0.9375rem] leading-6 text-ink-soft">A photo can sit with this moment. It is never required.</p>
+      {state.error ? (
+        <p className="text-[0.9375rem] text-danger" role="alert">
+          {state.error}
+        </p>
+      ) : null}
+      <Button type="submit" disabled={pending} className="w-full">
+        {pending ? "Saving…" : "Add photo"}
+      </Button>
+    </form>
+  );
+}
 
 function displayTitle(title: string): string {
   return title.replace(/\.$/, "");
@@ -149,6 +189,7 @@ export function TodayView({
   rewardXp,
   celebrate,
   levelUpTitle,
+  photoFailed,
 }: TodayViewProps) {
   const [method, setMethod] = useState<"primary" | "alternative">("primary");
   const [started, setStarted] = useState(false);
@@ -210,12 +251,14 @@ export function TodayView({
                 </p>
               ) : null}
               {memoryId && !userPhoto ? (
-                <Link
-                  href="/memories"
-                  className="mt-2 inline-flex min-h-12 items-center text-[1rem] font-semibold text-action-green underline-offset-4 hover:underline"
-                >
-                  Add a photo in your memories
-                </Link>
+                <>
+                  {photoFailed ? (
+                    <p className="mt-2 text-[0.9375rem] text-danger" role="alert">
+                      The moment was saved. The photo could not be attached.
+                    </p>
+                  ) : null}
+                  <DailyPhotoAdd memoryId={memoryId} />
+                </>
               ) : null}
             </div>
           ) : !started ? (
@@ -271,6 +314,10 @@ export function TodayView({
                   </label>
                 ))}
               </fieldset>
+              <OptionalPhotoField />
+              <p className="text-[0.9375rem] leading-6 text-ink-soft">
+                A photo can sit with this moment. It is never required.
+              </p>
               {state.error ? (
                 <p className="text-[0.9375rem] text-danger" role="alert">
                   {state.error}

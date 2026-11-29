@@ -13,7 +13,7 @@ export const instant = false;
 export const metadata = { title: "Today" };
 
 type TodayPageProps = {
-  searchParams: Promise<{ xp?: string }>;
+  searchParams: Promise<{ xp?: string; photo?: string }>;
 };
 
 export default async function TodayPage({ searchParams }: TodayPageProps) {
@@ -64,6 +64,7 @@ export default async function TodayPage({ searchParams }: TodayPageProps) {
       rewardXp={completed ? DAILY_XP : null}
       celebrate={celebrate}
       levelUpTitle={levelUpTitle}
+      photoFailed={params.photo === "failed"}
     />
   );
 }

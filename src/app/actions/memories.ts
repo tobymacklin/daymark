@@ -5,12 +5,38 @@ import { requireUser } from "@/lib/authentication/current-user";
 import { getDb } from "@/lib/database";
 import { isLocalDate, localDateInTimezone } from "@/lib/dates";
 import { photoFile, photoProblem, writeMemoryPhoto } from "@/lib/memory-photo";
-import { NOTE_MAX_LENGTH, updateMemory } from "@/features/memories/service";
+import { NOTE_MAX_LENGTH, setMemoryImage, updateMemory } from "@/features/memories/service";
 
 export type MemoryEditState = {
   error?: string;
   saved?: boolean;
 };
+
+export async function addMemoryPhoto(
+  _prev: MemoryEditState,
+  formData: FormData,
+): Promise<MemoryEditState> {
+  const user = await requireUser();
+  const memoryId = String(formData.get("memoryId") ?? "");
+  const photo = photoFile(formData.get("photo"));
+  if (!photo) return { error: "Choose a photo, or leave this for later." };
+  const problem = photoProblem(photo);
+  if (problem) return { error: problem };
+
+  try {
+    const imagePath = await writeMemoryPhoto(user.id, memoryId, photo);
+    const saved = await setMemoryImage(await getDb(), user.id, memoryId, imagePath);
+    if (!saved) return { error: "That photo could not be saved." };
+  } catch {
+    return { error: "That photo could not be saved." };
+  }
+
+  revalidatePath("/today");
+  revalidatePath("/memories");
+  revalidatePath("/profile");
+  revalidatePath("/achieve", "layout");
+  return { saved: true };
+}
 
 export async function updatePersonalMemory(
   _prev: MemoryEditState,

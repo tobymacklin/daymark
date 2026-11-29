@@ -96,6 +96,16 @@ export function CompleteForm({ primary, alternative }: CompleteFormProps) {
           ) : null}
 
           <label className="block space-y-2">
+            <span className="text-sm font-medium">Photo (optional)</span>
+            <input
+              name="photo"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="block w-full text-sm file:mr-3 file:rounded-[var(--radius-control)] file:border-0 file:bg-warm-cream file:px-3 file:py-2 file:font-medium file:text-forest-ink"
+            />
+          </label>
+
+          <label className="block space-y-2">
             <span className="text-sm font-medium">Add a note (optional)</span>
             <textarea
               name="note"
