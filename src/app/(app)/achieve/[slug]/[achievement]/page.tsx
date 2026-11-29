@@ -198,6 +198,8 @@ export default async function AchievementDetailPage({ params }: AchievementPageP
             xp={achievement.xp}
             collectionLabel={label}
             details={detailFields(achievement.slug)}
+            listCount={entries.length}
+            listTotal={goal?.total ?? 0}
           />
         )}
       </div>

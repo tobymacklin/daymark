@@ -6,7 +6,9 @@ import { getDb } from "@/lib/database";
 import { localDateInTimezone } from "@/lib/dates";
 import { photoFile, photoProblem, writeMemoryPhoto } from "@/lib/memory-photo";
 import { getCollection, unlockAchievement } from "@/features/achievements/service";
+import { listProgress, progressGoal } from "@/features/achievements/progress";
 import { NOTE_MAX_LENGTH, setMemoryImage } from "@/features/memories/service";
+import { detailFields } from "../../../supabase/seed/collections";
 
 function achievementNote(labels: string[], values: string[], note: string): string | null {
   const lines: string[] = [];
@@ -43,6 +45,28 @@ export async function unlockSelfReportedAchievement(
   const collectionSlug = String(formData.get("collectionSlug") ?? "");
   if (!achievementId) return { error: "Missing achievement." };
 
+  const db = await getDb();
+  const [achievement] = await db.query<{ slug: string }>(
+    `select slug from achievements where id = $1 and status = 'published'`,
+    [achievementId],
+  );
+  if (!achievement) return { error: "That achievement could not be found." };
+
+  const goal = progressGoal(achievement.slug);
+  if (goal) {
+    const logged = await listProgress(db, user.id, achievementId);
+    if (logged.length < goal.total) return { error: "Finish the list before marking this complete." };
+  }
+
+  const labels = formData.getAll("detailLabel").map(String);
+  const detailValues = formData.getAll("detailValue").map((value) => String(value).trim());
+  for (const field of detailFields(achievement.slug)) {
+    const index = labels.findIndex((label) => label === field.label);
+    if (index < 0 || !detailValues[index]) {
+      return { error: `Add ${field.label.toLowerCase()} before marking this complete.` };
+    }
+  }
+
   const note = achievementNote(
     formData.getAll("detailLabel").map(String),
     formData.getAll("detailValue").map(String),
@@ -55,7 +79,7 @@ export async function unlockSelfReportedAchievement(
   }
 
   const today = localDateInTimezone(new Date(), user.timezone);
-  const result = await unlockAchievement(await getDb(), {
+  const result = await unlockAchievement(db, {
     userId: user.id,
     achievementId,
     today,

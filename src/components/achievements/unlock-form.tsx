@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState, type FormEvent } from "react";
 import { unlockSelfReportedAchievement, type UnlockState } from "@/app/actions/achievements";
 import { PinImage } from "@/components/achievements/pin-image";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,9 @@ type UnlockFormProps = {
   xp: number;
   collectionLabel: string;
   details?: DetailField[];
+  /** Books already logged, for achievements that finish one item at a time. */
+  listCount?: number;
+  listTotal?: number;
 };
 
 const initial: UnlockState = {};
@@ -39,8 +42,21 @@ export function UnlockForm({
   xp,
   collectionLabel,
   details = [],
+  listCount = 0,
+  listTotal = 0,
 }: UnlockFormProps) {
   const [state, action, pending] = useActionState(unlockSelfReportedAchievement, initial);
+  const [detailsReady, setDetailsReady] = useState(details.length === 0);
+  const listOpen = listTotal > 0 && listCount < listTotal;
+
+  function onInput(event: FormEvent<HTMLFormElement>) {
+    const values = new FormData(event.currentTarget)
+      .getAll("detailValue")
+      .map((value) => String(value).trim());
+    setDetailsReady(
+      details.length === 0 || (values.length === details.length && values.every((value) => value.length > 0)),
+    );
+  }
 
   if (disabled) {
     return (
@@ -107,20 +123,19 @@ export function UnlockForm({
   }
 
   return (
-    <form action={action} encType="multipart/form-data" className="space-y-3">
+    <form action={action} encType="multipart/form-data" className="space-y-3" onInput={onInput}>
       <input type="hidden" name="achievementId" value={achievementId} />
       <input type="hidden" name="collectionSlug" value={collectionSlug} />
       {details.map((detail) => (
         <label key={detail.label} className="block space-y-1">
-          <span className="text-[0.9375rem] font-medium">
-            {detail.label} <span className="font-normal text-ink-soft">optional</span>
-          </span>
+          <span className="text-[0.9375rem] font-medium">{detail.label}</span>
           <input type="hidden" name="detailLabel" value={detail.label} />
           {detail.long ? (
-            <GrowingField name="detailValue" maxLength={NOTE_MAX_LENGTH} className="bg-white" />
+            <GrowingField name="detailValue" maxLength={NOTE_MAX_LENGTH} required className="bg-white" />
           ) : (
             <input
               name="detailValue"
+              required
               maxLength={200}
               autoComplete="off"
               className="w-full min-h-12 rounded-xl border border-forest-ink/15 bg-white px-3 text-[1.0625rem] outline-none focus-visible:ring-2 focus-visible:ring-action-green"
@@ -138,7 +153,12 @@ export function UnlockForm({
       <p className="text-[0.9375rem] leading-6 text-ink-soft">
         A photo and a note can support the accomplishment. Neither is required.
       </p>
-      <Button type="submit" disabled={pending} className="w-full sm:w-auto">
+      {listOpen ? (
+        <p className="text-[0.9375rem] leading-6 text-ink-soft">
+          Finish the list above before marking this complete.
+        </p>
+      ) : null}
+      <Button type="submit" disabled={pending || listOpen || !detailsReady} className="w-full sm:w-auto">
         {pending ? "Saving…" : "Mark complete"}
       </Button>
       {state.error ? (

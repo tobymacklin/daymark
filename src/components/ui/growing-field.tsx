@@ -7,10 +7,11 @@ type GrowingFieldProps = {
   maxLength: number;
   className?: string;
   defaultValue?: string;
+  required?: boolean;
 };
 
 /** One line tall until the words need more room, then the box grows with them. */
-export function GrowingField({ name, maxLength, className = "", defaultValue }: GrowingFieldProps) {
+export function GrowingField({ name, maxLength, className = "", defaultValue, required }: GrowingFieldProps) {
   const field = useRef<HTMLTextAreaElement>(null);
 
   function grow(element: HTMLTextAreaElement) {
@@ -26,6 +27,7 @@ export function GrowingField({ name, maxLength, className = "", defaultValue }: 
       }}
       name={name}
       rows={1}
+      required={required}
       defaultValue={defaultValue}
       maxLength={maxLength}
       onInput={(event) => grow(event.currentTarget)}
