@@ -164,9 +164,10 @@ function AchievementRow({ item, collectionSlug }: { item: BoardItem; collectionS
   return (
     <Link href={`/achieve/${collectionSlug}/${item.slug}`} className="flex min-h-16 items-center gap-3 py-2">
       <PinImage src={item.art} title={item.title} size="list" earned={item.state === "unlocked"} rarity={item.rarity} />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[1.0625rem] font-medium">{item.title}</span>
-        <span className="mt-0.5 block text-[0.9375rem] leading-5 text-ink-soft">{item.task}</span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="block truncate text-[1.0625rem] font-medium leading-5">{item.title}</span>
+        {/* The extra pixel on top balances the smaller XP type, so the task sits in the middle. */}
+        <span className="block pt-[7px] pb-[5px] text-[0.9375rem] leading-5 text-ink-soft">{item.task}</span>
         <XpLine label={RARITY_LABEL[item.rarity]} xp={item.xp} />
       </span>
       <span className="text-[0.875rem] text-ink-soft">{statusLabel(item.state)}</span>
@@ -210,7 +211,7 @@ function GalleryTitle({ children }: { children: string }) {
 
 function XpLine({ label, xp, compact = false }: { label: string; xp: number; compact?: boolean }) {
   return (
-    <span className={`block w-full text-ink-soft ${compact ? "text-[0.75rem] leading-4" : "text-[0.875rem]"}`}>
+    <span className={`block w-full text-ink-soft ${compact ? "text-[0.75rem] leading-4" : "text-[0.875rem] leading-5"}`}>
       {label}
       <span className="whitespace-nowrap tabular"> · {xp} XP</span>
     </span>
