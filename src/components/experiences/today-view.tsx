@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { completeDailyExperience, type CompleteState } from "@/app/actions/daily";
 import { addMemoryPhoto, type MemoryEditState } from "@/app/actions/memories";
 import { Button } from "@/components/ui/button";
+import { GrowingField } from "@/components/ui/growing-field";
 import type { Experience } from "@/features/daily/service";
 import { promptsFor } from "@/features/daily/memory-prompts";
 import { MemoryNote } from "@/components/memories/memory-note";
@@ -312,12 +313,7 @@ export function TodayView({
                   <label key={prompt.label} className="block space-y-1">
                     <span className="text-[0.9375rem] font-medium">{prompt.label}</span>
                     <input type="hidden" name="detailLabel" value={prompt.label} />
-                    <textarea
-                      name="detailValue"
-                      rows={3}
-                      maxLength={240}
-                      className="w-full resize-y rounded-xl border border-forest-ink/15 bg-paper px-3 py-2 text-[1.0625rem] leading-7 outline-none focus-visible:ring-2 focus-visible:ring-action-green"
-                    />
+                    <GrowingField name="detailValue" maxLength={240} className="bg-paper" />
                   </label>
                 ))}
               </fieldset>

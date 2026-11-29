@@ -519,3 +519,43 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
     ],
   },
 ];
+
+export type DetailField = {
+  label: string;
+  /** A longer answer. The box starts at one line and grows with the text. */
+  long?: boolean;
+};
+
+/** Facts the achievement itself asks for. Empty means title-style fields are not needed. */
+const DETAIL_FIELDS: Record<string, DetailField[]> = {
+  "first-chapter": [{ label: "Title" }, { label: "Author" }],
+  "off-the-usual-shelf": [{ label: "Title" }, { label: "Author" }, { label: "Genre" }],
+  "word-of-mouth": [{ label: "Title" }, { label: "Author" }, { label: "Recommended by" }],
+  "second-wind": [{ label: "Title" }, { label: "Author" }],
+  "old-soul": [{ label: "Title" }, { label: "Author" }],
+  "in-translation": [{ label: "Title" }, { label: "Author" }, { label: "Original language" }, { label: "Translator" }],
+  "new-territory": [{ label: "Title" }, { label: "Author" }, { label: "Subject" }],
+  "double-digits": [{ label: "The ten books", long: true }],
+  "five-shelves": [{ label: "The five genres", long: true }],
+  "the-long-read": [{ label: "The books", long: true }],
+  "cookie-rookie": [{ label: "Kind of cookie" }],
+  "bread-winner": [{ label: "Kind of loaf" }],
+  "muffin-maker": [{ label: "Flavour" }],
+  "kitchen-explorer": [{ label: "Recipe" }],
+  "french-connection": [{ label: "Flavour" }],
+  "signature-baker": [{ label: "Recipe name" }, { label: "What you changed", long: true }],
+  "first-light": [{ label: "Place" }],
+  "mirror-mirror": [{ label: "What it reflected in" }],
+  "shadow-play": [{ label: "What cast the shadow" }],
+  outline: [{ label: "Subject" }],
+  "another-angle": [{ label: "Object" }],
+  "shades-of-grey": [{ label: "Subject" }],
+  "three-act-story": [{ label: "The story", long: true }],
+  "common-thread": [{ label: "Theme" }],
+  "four-seasons": [{ label: "Place" }],
+  "the-portfolio": [{ label: "Shown to" }],
+};
+
+export function detailFields(achievementSlug: string): DetailField[] {
+  return DETAIL_FIELDS[achievementSlug] ?? [];
+}

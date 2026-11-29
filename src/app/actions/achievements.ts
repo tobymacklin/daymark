@@ -8,15 +8,18 @@ import { photoFile, photoProblem, writeMemoryPhoto } from "@/lib/memory-photo";
 import { getCollection, unlockAchievement } from "@/features/achievements/service";
 import { NOTE_MAX_LENGTH, setMemoryImage } from "@/features/memories/service";
 
-function bookRecord(title: string, author: string, note: string): string | null {
-  const line = (label: string, value: string, max: number) => {
-    const cleaned = value.trim().replace(/\s+/g, " ").slice(0, max);
-    return cleaned ? `${label}: ${cleaned}` : null;
-  };
-  const lines = [line("Title", title, 200), line("Author", author, 200), line("Note", note, NOTE_MAX_LENGTH)].filter(
-    (item): item is string => item !== null,
-  );
-  return lines.length > 0 ? lines.join("\n") : null;
+function achievementNote(labels: string[], values: string[], note: string): string | null {
+  const lines: string[] = [];
+  labels.forEach((label, index) => {
+    const cleaned = (values[index] ?? "").trim().replace(/\s+/g, " ").slice(0, NOTE_MAX_LENGTH);
+    const name = label.trim().slice(0, 48);
+    if (cleaned && name && !name.includes(":")) lines.push(`${name}: ${cleaned}`);
+  });
+  const cleanedNote = note.trim().replace(/\s+/g, " ").slice(0, NOTE_MAX_LENGTH);
+  if (!cleanedNote) return lines.length > 0 ? lines.join("\n") : null;
+  if (lines.length === 0) return cleanedNote;
+  lines.push(`Note: ${cleanedNote}`);
+  return lines.join("\n");
 }
 
 export type UnlockState = {
@@ -39,13 +42,11 @@ export async function unlockSelfReportedAchievement(
   const collectionSlug = String(formData.get("collectionSlug") ?? "");
   if (!achievementId) return { error: "Missing achievement." };
 
-  const noteRaw = String(formData.get("note") ?? "");
-  const note =
-    collectionSlug === "bookworm"
-      ? bookRecord(String(formData.get("bookTitle") ?? ""), String(formData.get("bookAuthor") ?? ""), noteRaw)
-      : noteRaw.trim()
-        ? noteRaw.trim().slice(0, NOTE_MAX_LENGTH)
-        : null;
+  const note = achievementNote(
+    formData.getAll("detailLabel").map(String),
+    formData.getAll("detailValue").map(String),
+    String(formData.get("note") ?? ""),
+  );
   const photo = photoFile(formData.get("photo"));
   if (photo) {
     const problem = photoProblem(photo);

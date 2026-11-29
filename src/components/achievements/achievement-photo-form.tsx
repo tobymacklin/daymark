@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { updatePersonalMemory, type MemoryEditState } from "@/app/actions/memories";
 import { Button } from "@/components/ui/button";
+import { GrowingField } from "@/components/ui/growing-field";
 import { NOTE_MAX_LENGTH } from "@/features/memories/service";
 
 const initial: MemoryEditState = {};
@@ -29,13 +30,7 @@ export function AchievementPhotoForm({
         <span className="text-[0.9375rem] font-medium">
           Note <span className="font-normal text-ink-soft">optional</span>
         </span>
-        <textarea
-          name="note"
-          rows={3}
-          maxLength={NOTE_MAX_LENGTH}
-          defaultValue={note}
-          className="w-full rounded-xl border border-forest-ink/15 bg-white px-3 py-2 text-[1.0625rem] leading-7 outline-none focus-visible:ring-2 focus-visible:ring-action-green"
-        />
+        <GrowingField name="note" maxLength={NOTE_MAX_LENGTH} defaultValue={note} className="bg-white" />
       </label>
       <label className="block space-y-1">
         <span className="text-[0.9375rem] font-medium">Photo</span>

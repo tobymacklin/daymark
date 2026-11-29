@@ -5,8 +5,9 @@ import { useActionState } from "react";
 import { unlockSelfReportedAchievement, type UnlockState } from "@/app/actions/achievements";
 import { PinImage } from "@/components/achievements/pin-image";
 import { Button } from "@/components/ui/button";
+import { GrowingField } from "@/components/ui/growing-field";
 import { NOTE_MAX_LENGTH } from "@/features/memories/service";
-import type { Rarity } from "../../../supabase/seed/collections";
+import type { DetailField, Rarity } from "../../../supabase/seed/collections";
 
 type UnlockFormProps = {
   achievementId: string;
@@ -19,7 +20,7 @@ type UnlockFormProps = {
   rarityLabel: string;
   xp: number;
   collectionLabel: string;
-  recordBook?: boolean;
+  details?: DetailField[];
 };
 
 const initial: UnlockState = {};
@@ -35,7 +36,7 @@ export function UnlockForm({
   rarityLabel,
   xp,
   collectionLabel,
-  recordBook = false,
+  details = [],
 }: UnlockFormProps) {
   const [state, action, pending] = useActionState(unlockSelfReportedAchievement, initial);
 
@@ -96,42 +97,29 @@ export function UnlockForm({
     <form action={action} className="space-y-3">
       <input type="hidden" name="achievementId" value={achievementId} />
       <input type="hidden" name="collectionSlug" value={collectionSlug} />
-      {recordBook ? (
-        <>
-          <label className="block space-y-1">
-            <span className="text-[0.9375rem] font-medium">
-              Title <span className="font-normal text-ink-soft">optional</span>
-            </span>
+      {details.map((detail) => (
+        <label key={detail.label} className="block space-y-1">
+          <span className="text-[0.9375rem] font-medium">
+            {detail.label} <span className="font-normal text-ink-soft">optional</span>
+          </span>
+          <input type="hidden" name="detailLabel" value={detail.label} />
+          {detail.long ? (
+            <GrowingField name="detailValue" maxLength={NOTE_MAX_LENGTH} className="bg-white" />
+          ) : (
             <input
-              name="bookTitle"
+              name="detailValue"
               maxLength={200}
               autoComplete="off"
               className="w-full min-h-12 rounded-xl border border-forest-ink/15 bg-white px-3 text-[1.0625rem] outline-none focus-visible:ring-2 focus-visible:ring-action-green"
             />
-          </label>
-          <label className="block space-y-1">
-            <span className="text-[0.9375rem] font-medium">
-              Author <span className="font-normal text-ink-soft">optional</span>
-            </span>
-            <input
-              name="bookAuthor"
-              maxLength={200}
-              autoComplete="off"
-              className="w-full min-h-12 rounded-xl border border-forest-ink/15 bg-white px-3 text-[1.0625rem] outline-none focus-visible:ring-2 focus-visible:ring-action-green"
-            />
-          </label>
-        </>
-      ) : null}
+          )}
+        </label>
+      ))}
       <label className="block space-y-1">
         <span className="text-[0.9375rem] font-medium">
           Note <span className="font-normal text-ink-soft">optional</span>
         </span>
-        <textarea
-          name="note"
-          rows={3}
-          maxLength={NOTE_MAX_LENGTH}
-          className="w-full rounded-xl border border-forest-ink/15 bg-white px-3 py-2 text-[1.0625rem] leading-7 outline-none focus-visible:ring-2 focus-visible:ring-action-green"
-        />
+        <GrowingField name="note" maxLength={NOTE_MAX_LENGTH} className="bg-white" />
       </label>
       <label className="block space-y-1">
         <span className="text-[0.9375rem] font-medium">

@@ -12,6 +12,7 @@ import { hobbyName } from "@/lib/artwork";
 import { getDb } from "@/lib/database";
 import { formatMedium, localDateInTimezone } from "@/lib/dates";
 import { RARITY_LABEL } from "@/lib/theme";
+import { detailFields } from "../../../../../../supabase/seed/collections";
 
 export const instant = false;
 
@@ -148,7 +149,7 @@ export default async function AchievementDetailPage({ params }: AchievementPageP
             rarityLabel={RARITY_LABEL[achievement.rarity]}
             xp={achievement.xp}
             collectionLabel={label}
-            recordBook={collection.slug === "bookworm"}
+            details={detailFields(achievement.slug)}
           />
         )}
       </div>
