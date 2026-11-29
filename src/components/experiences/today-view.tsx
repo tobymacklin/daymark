@@ -194,51 +194,6 @@ export function TodayView({
       <p className="text-[0.9375rem] text-ink-soft">{dateLabel}</p>
       <h1 className="mt-0.5 font-display text-[1.75rem] font-semibold leading-tight tracking-tight">{greeting}</h1>
       <p className="text-[1.0625rem] text-ink-soft">Make a little time for life.</p>
-      <Link
-        href="/about"
-        className="mt-2 inline-flex min-h-12 items-center text-[1rem] font-medium text-action-green underline-offset-4 hover:underline"
-      >
-        About Daymark
-      </Link>
-      {pinned ? (
-        <div className="mt-4">
-          {pinned.total > 0 ? (
-            <ProgressLog
-              achievementId={pinned.id}
-              slug={pinned.slug}
-              title={pinned.title}
-              collectionSlug={pinned.collectionSlug}
-              total={pinned.total}
-              fields={pinned.fields}
-              entries={pinned.entries}
-              href={`/achieve/${pinned.collectionSlug}/${pinned.slug}`}
-            />
-          ) : (
-            <div className="rounded-2xl bg-white px-4 py-3">
-              <p className="text-[0.9375rem] font-medium text-ink-soft">Pinned</p>
-              <p className="text-[1.0625rem] font-semibold">{pinned.title}</p>
-              <Link
-                href={`/achieve/${pinned.collectionSlug}/${pinned.slug}`}
-                className="inline-flex min-h-12 items-center text-[1rem] font-medium text-action-green underline-offset-4 hover:underline"
-              >
-                Open achievement
-              </Link>
-            </div>
-          )}
-          <form action={pinAchievement}>
-            <input type="hidden" name="achievementId" value={pinned.id} />
-            <input type="hidden" name="pinned" value="true" />
-            <input type="hidden" name="collectionSlug" value={pinned.collectionSlug} />
-            <input type="hidden" name="slug" value={pinned.slug} />
-            <button
-              type="submit"
-              className="inline-flex min-h-12 items-center text-[1rem] font-medium text-action-green underline-offset-4 hover:underline"
-            >
-              Remove from Today
-            </button>
-          </form>
-        </div>
-      ) : null}
 
       <article className="mt-4 overflow-hidden rounded-2xl bg-white">
         {photo ? (
@@ -423,6 +378,55 @@ export function TodayView({
           </span>
         </Link>
       ) : null}
+
+      {pinned ? (
+        <section className="mt-4" aria-label="Pinned achievement">
+          <h2 className="font-display text-[1.25rem] font-semibold tracking-tight">Pinned achievement</h2>
+          <div className="mt-2">
+            {pinned.total > 0 ? (
+              <ProgressLog
+                achievementId={pinned.id}
+                slug={pinned.slug}
+                title={pinned.title}
+                collectionSlug={pinned.collectionSlug}
+                total={pinned.total}
+                fields={pinned.fields}
+                entries={pinned.entries}
+                href={`/achieve/${pinned.collectionSlug}/${pinned.slug}`}
+              />
+            ) : (
+              <div className="rounded-2xl bg-white px-4 py-3">
+                <p className="text-[1.0625rem] font-semibold">{pinned.title}</p>
+                <Link
+                  href={`/achieve/${pinned.collectionSlug}/${pinned.slug}`}
+                  className="inline-flex min-h-12 items-center text-[1rem] font-medium text-action-green underline-offset-4 hover:underline"
+                >
+                  Open achievement
+                </Link>
+              </div>
+            )}
+            <form action={pinAchievement}>
+              <input type="hidden" name="achievementId" value={pinned.id} />
+              <input type="hidden" name="pinned" value="true" />
+              <input type="hidden" name="collectionSlug" value={pinned.collectionSlug} />
+              <input type="hidden" name="slug" value={pinned.slug} />
+              <button
+                type="submit"
+                className="inline-flex min-h-12 items-center text-[1rem] font-medium text-action-green underline-offset-4 hover:underline"
+              >
+                Remove from Today
+              </button>
+            </form>
+          </div>
+        </section>
+      ) : null}
+
+      <Link
+        href="/about"
+        className="mt-4 inline-flex min-h-12 items-center text-[1rem] font-medium text-action-green underline-offset-4 hover:underline"
+      >
+        About Daymark
+      </Link>
     </div>
   );
 }
