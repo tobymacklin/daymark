@@ -6,12 +6,11 @@ const KEEP = new Set(["image/jpeg", "image/png", "image/webp"]);
 const COMPRESS_OVER = 1_500_000;
 
 /**
- * Opens the camera or the photo library from a plain button.
- * A native file control inside the form was leaving the phone on an error page.
+ * One button opens the phone's own sheet, which offers the camera and the library.
+ * The accept value keeps that sheet from being the photo-only picker that hides the camera.
  */
 export function PhotoField({ name = "photo" }: { name?: string }) {
-  const cameraRef = useRef<HTMLInputElement>(null);
-  const libraryRef = useRef<HTMLInputElement>(null);
+  const pickerRef = useRef<HTMLInputElement>(null);
   const chosenRef = useRef<HTMLInputElement>(null);
   const [caption, setCaption] = useState("No photo chosen");
 
@@ -36,36 +35,17 @@ export function PhotoField({ name = "photo" }: { name?: string }) {
       <span className="text-[0.9375rem] font-medium">
         Photo <span className="font-normal text-ink-soft">optional</span>
       </span>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className={control} onClick={() => cameraRef.current?.click()}>
-          Take a photo
-        </button>
-        <button type="button" className={control} onClick={() => libraryRef.current?.click()}>
-          Choose a photo
-        </button>
-      </div>
+      <button type="button" className={control} onClick={() => pickerRef.current?.click()}>
+        Add a photo
+      </button>
       <p className="text-[0.9375rem] text-ink-soft">{caption}</p>
       <input
-        ref={cameraRef}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        className={picker}
-        tabIndex={-1}
-        aria-label="Take a photo"
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          event.target.value = "";
-          void useFile(file);
-        }}
-      />
-      <input
-        ref={libraryRef}
+        ref={pickerRef}
         type="file"
         accept="image/*,android/allow-camera"
         className={picker}
         tabIndex={-1}
-        aria-label="Choose a photo"
+        aria-label="Add a photo"
         onChange={(event) => {
           const file = event.target.files?.[0];
           event.target.value = "";
