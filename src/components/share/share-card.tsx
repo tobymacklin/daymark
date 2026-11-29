@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
 const WIDTH = 1080;
@@ -28,111 +28,56 @@ export function ShareCard({
   line,
   dateLabel,
   artworkSrc,
-  photoSrc,
-  note,
   fileName,
 }: ShareCardProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [includePhoto, setIncludePhoto] = useState(false);
-  const [includeNote, setIncludeNote] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    let cancel = false;
-    setReady(false);
-    drawCard(canvas, {
-      kicker,
-      title,
-      line,
-      dateLabel,
-      artworkSrc,
-      photoSrc: includePhoto ? photoSrc : null,
-      note: includeNote ? note : null,
-    })
-      .then(() => {
-        if (!cancel) {
-          setReady(true);
-          setError(null);
-        }
-      })
-      .catch(() => {
-        if (!cancel) setError("The card could not be prepared.");
-      });
-    return () => {
-      cancel = true;
-    };
-  }, [artworkSrc, dateLabel, includeNote, includePhoto, kicker, line, note, photoSrc, title]);
-
   async function onShare() {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-    if (!blob) {
-      setError("The card could not be prepared.");
-      return;
-    }
-    const file = new File([blob], fileName, { type: "image/png" });
-    const text = `${title} — Daymark`;
+    setPending(true);
+    setError(null);
     try {
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: "Daymark", text });
+      const canvas = document.createElement("canvas");
+      await drawCard(canvas, { kicker, title, line, dateLabel, artworkSrc });
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!blob) {
+        setError("The card could not be prepared.");
         return;
       }
-    } catch (shareError) {
-      if (shareError instanceof DOMException && shareError.name === "AbortError") return;
+      const file = new File([blob], fileName, { type: "image/png" });
+      const text = `${title} — Daymark`;
+      try {
+        if (navigator.canShare?.({ files: [file] })) {
+          await navigator.share({ files: [file], title: "Daymark", text });
+          return;
+        }
+      } catch (shareError) {
+        if (shareError instanceof DOMException && shareError.name === "AbortError") return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setError("The card could not be prepared.");
+    } finally {
+      setPending(false);
     }
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = fileName;
-    link.click();
-    URL.revokeObjectURL(url);
   }
 
   return (
-    <section className="space-y-3">
-      <h2 className="text-[1.0625rem] font-semibold">Share card</h2>
-      <canvas
-        ref={canvasRef}
-        width={WIDTH}
-        height={1280}
-        aria-label={`Share card for ${title}`}
-        className="h-auto w-full max-w-[340px] rounded-2xl"
-      />
-      {photoSrc ? (
-        <label className="flex min-h-12 items-center gap-3 text-[1rem]">
-          <input
-            type="checkbox"
-            checked={includePhoto}
-            onChange={(event) => setIncludePhoto(event.target.checked)}
-            className="h-5 w-5 accent-action-green"
-          />
-          Include your photo
-        </label>
-      ) : null}
-      {note ? (
-        <label className="flex min-h-12 items-center gap-3 text-[1rem]">
-          <input
-            type="checkbox"
-            checked={includeNote}
-            onChange={(event) => setIncludeNote(event.target.checked)}
-            className="h-5 w-5 accent-action-green"
-          />
-          Include your note
-        </label>
-      ) : null}
+    <div className="space-y-2">
       {error ? (
         <p className="text-[0.9375rem] text-danger" role="alert">
           {error}
         </p>
       ) : null}
-      <Button type="button" onClick={() => void onShare()} disabled={!ready}>
-        Share
+      <Button type="button" onClick={() => void onShare()} disabled={pending}>
+        {pending ? "Preparing…" : "Share"}
       </Button>
-    </section>
+    </div>
   );
 }
 
