@@ -8,7 +8,7 @@ import { createSupabase, supabaseConfigured } from "@/lib/authentication/supabas
 import { getDb } from "@/lib/database";
 import { isValidTimezone } from "@/lib/dates";
 
-export type AuthState = { error?: string; notice?: string };
+export type AuthState = { error?: string; notice?: string; confirmEmail?: string };
 
 export async function signInWithEmail(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const mode = String(formData.get("mode") ?? "sign-in");
@@ -50,16 +50,22 @@ async function createEmailAccount(formData: FormData): Promise<AuthState> {
   if (!supabaseConfigured()) return { error: "Email sign-in is not configured yet." };
 
   const supabase = await createSupabase();
-  const { data, error } = await supabase.auth.signUp({ email, password });
+  const origin = await appOrigin();
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: `${origin}/onboarding?confirmed=1`,
+      data: { display_name: displayName },
+    },
+  });
   if (error) return { error: friendlyAuthError(error.message) };
   if (!data.user) return { error: "The account could not be created." };
 
   await createProfile(await getDb(), { displayName, timezone, authUserId: data.user.id });
 
   if (!data.session) {
-    return {
-      notice: "Check your email and confirm the account. Then sign in with the same email and password.",
-    };
+    return { confirmEmail: email };
   }
   redirect("/today");
 }
@@ -124,7 +130,9 @@ function credentialProblem(email: string, password: string): string | null {
 function friendlyAuthError(message: string): string {
   const lower = message.toLowerCase();
   if (lower.includes("invalid login")) return "That email and password did not match.";
-  if (lower.includes("email not confirmed")) return "Confirm the email first, then sign in.";
+  if (lower.includes("email not confirmed")) {
+    return "This email is not confirmed yet. Open the Daymark message we sent, confirm the account, then sign in. Check spam if you do not see it.";
+  }
   if (lower.includes("already registered") || lower.includes("already been registered")) {
     return "That email already has an account. Sign in instead.";
   }

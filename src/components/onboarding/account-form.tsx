@@ -8,9 +8,10 @@ const initial: AuthState = {};
 
 type Mode = "create" | "sign-in" | "forgot";
 
-export function AccountForm() {
-  const [mode, setMode] = useState<Mode>("create");
+export function AccountForm({ confirmed = false }: { confirmed?: boolean }) {
+  const [mode, setMode] = useState<Mode>("sign-in");
   const [timezone, setTimezone] = useState("UTC");
+  const [showSignIn, setShowSignIn] = useState(false);
   const [state, action, pending] = useActionState(signInWithEmail, initial);
 
   useEffect(() => {
@@ -23,6 +24,32 @@ export function AccountForm() {
 
   const creating = mode === "create";
   const forgot = mode === "forgot";
+
+  if (state.confirmEmail && !showSignIn) {
+    return (
+      <section className="rounded-2xl bg-sage px-5 py-6">
+        <p className="text-sm font-semibold tracking-wide text-action-green">One more step</p>
+        <h2 className="mt-2 font-display text-3xl leading-tight">Confirm your email</h2>
+        <p className="mt-4 text-base leading-7">
+          We sent a confirmation message to <span className="font-semibold">{state.confirmEmail}</span>.
+        </p>
+        <p className="mt-3 text-base leading-7">
+          Open that email and confirm your Daymark account before you sign in. The account will not work until the
+          email is confirmed. Check spam if it is not in your inbox.
+        </p>
+        <Button
+          type="button"
+          className="mt-6"
+          onClick={() => {
+            setMode("sign-in");
+            setShowSignIn(true);
+          }}
+        >
+          Go to sign in
+        </Button>
+      </section>
+    );
+  }
 
   return (
     <form action={action} className="mx-auto w-full max-w-md space-y-5">
@@ -118,8 +145,13 @@ export function AccountForm() {
           Back to sign in
         </button>
       ) : null}
-      {state.error ? <p className="text-sm text-danger">{state.error}</p> : null}
-      {state.notice ? <p className="text-sm text-forest-ink">{state.notice}</p> : null}
+      {confirmed ? (
+        <p className="rounded-xl bg-sage px-4 py-3 text-base leading-7">
+          Your email is confirmed. Sign in with the same email and password.
+        </p>
+      ) : null}
+      {state.error ? <p className="text-base leading-7 text-danger">{state.error}</p> : null}
+      {state.notice ? <p className="text-base leading-7">{state.notice}</p> : null}
       <Button type="submit" disabled={pending} className="w-full">
         {pending ? "Saving…" : creating ? "Create account" : forgot ? "Send reset link" : "Sign in"}
       </Button>

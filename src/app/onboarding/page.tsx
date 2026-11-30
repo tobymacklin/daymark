@@ -8,10 +8,15 @@ import { getCurrentUser } from "@/lib/authentication/current-user";
 export const metadata = { title: "Welcome" };
 export const instant = false;
 
-export default async function OnboardingPage() {
+type OnboardingPageProps = {
+  searchParams: Promise<{ confirmed?: string }>;
+};
+
+export default async function OnboardingPage({ searchParams }: OnboardingPageProps) {
   await connection();
   const user = await getCurrentUser();
   if (user?.emailAccount) redirect("/today");
+  const params = await searchParams;
 
   return (
     <div className="flex min-h-full flex-col bg-paper px-5 py-8 text-forest-ink sm:px-8">
@@ -20,12 +25,12 @@ export default async function OnboardingPage() {
           <DaymarkMark className="h-9 w-9" title="" />
           <DaymarkWordmark className="text-2xl" />
         </Link>
-        <h1 className="mt-10 font-display text-4xl leading-tight">A field journal for real life.</h1>
+        <h1 className="mt-10 font-display text-4xl leading-tight">Sign in</h1>
         <p className="mt-3 text-base leading-7 text-forest-ink/70">
-          Create an account with your name, email, and password, or sign in.
+          Use the email and password for your Daymark account. New here? Choose Create account.
         </p>
         <div className="mt-8">
-          <AccountForm />
+          <AccountForm confirmed={params.confirmed === "1"} />
         </div>
       </div>
     </div>
