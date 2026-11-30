@@ -3,7 +3,7 @@ import path from "node:path";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function mediaRoot(): string {
-  return path.resolve(process.cwd(), ".daymark", "media");
+  return path.resolve(process.cwd(), ".daywyn", "media");
 }
 
 /** A stored image path is always `{userId}/{memoryId}.{ext}` and never user-typed. */

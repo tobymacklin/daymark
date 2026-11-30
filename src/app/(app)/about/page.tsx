@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export const instant = false;
-export const metadata = { title: "About Daymark" };
+export const metadata = { title: "About Daywyn" };
 
 export default function AboutPage() {
   return (
@@ -12,9 +12,9 @@ export default function AboutPage() {
       >
         Today
       </Link>
-      <h1 className="mt-2 font-display text-[1.75rem] font-semibold tracking-tight">About Daymark</h1>
+      <h1 className="mt-2 font-display text-[1.75rem] font-semibold tracking-tight">About Daywyn</h1>
       <p className="mt-3 text-[1.0625rem] leading-7">
-        Daymark is a place to make one day different enough to remember.
+        Daywyn is a place to make one day different enough to remember.
       </p>
 
       <h2 className="mt-6 text-[1.0625rem] font-semibold">Why a single experience</h2>
@@ -31,7 +31,7 @@ export default function AboutPage() {
       <h2 className="mt-6 text-[1.0625rem] font-semibold">Coming back</h2>
       <p className="mt-2 text-[1.0625rem] leading-7">
         Remembering is also something you do later. Trying to recall a moment, with a date or a picture as a hint,
-        makes that moment easier to reach the next time. Recall in Daymark is that return visit. It is a quiet way to
+        makes that moment easier to reach the next time. Recall in Daywyn is that return visit. It is a quiet way to
         look through your own life again.
       </p>
 
@@ -42,7 +42,7 @@ export default function AboutPage() {
         should be able to look back and find more of what actually happened.
       </p>
       <p className="mt-3 text-[1.0625rem] leading-7">
-        Daymark is not a medical treatment. It does not cure disease, reverse memory loss, or stand in for a doctor. If
+        Daywyn is not a medical treatment. It does not cure disease, reverse memory loss, or stand in for a doctor. If
         remembering has become a problem, that belongs with a clinician. This is for the days you would like to still
         have.
       </p>

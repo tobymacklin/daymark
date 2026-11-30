@@ -23,11 +23,11 @@ const lora = Lora({
 
 export const metadata: Metadata = {
   title: {
-    default: "Daymark",
-    template: "%s · Daymark",
+    default: "Daywyn",
+    template: "%s · Daywyn",
   },
   description: "Make every day worth remembering.",
-  applicationName: "Daymark",
+  applicationName: "Daywyn",
 };
 
 export const viewport: Viewport = {

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { DaymarkMark, DaymarkWordmark } from "@/components/brand/mark";
+import { DaywynMark, DaywynWordmark } from "@/components/brand/mark";
 import { TabNav } from "./tab-nav";
 
 type AppShellProps = {
@@ -13,8 +13,8 @@ export function AppShell({ children, streak, eyebrow }: AppShellProps) {
     <div className="flex h-dvh overflow-hidden bg-paper text-forest-ink">
       <aside className="hidden w-56 shrink-0 flex-col border-r border-forest-ink/10 bg-paper md:flex">
         <div className="flex items-center gap-2 px-5 pb-2 pt-7">
-          <DaymarkMark className="h-8 w-8" title="" />
-          <DaymarkWordmark className="text-[17px] leading-none" />
+          <DaywynMark className="h-8 w-8" title="" />
+          <DaywynWordmark className="text-[17px] leading-none" />
         </div>
         {typeof streak === "number" && streak > 0 ? (
           <p className="px-5 pb-4 text-sm text-ink-soft">
@@ -30,8 +30,8 @@ export function AppShell({ children, streak, eyebrow }: AppShellProps) {
           style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
         >
           <div className="flex items-center gap-2">
-            <DaymarkMark className="h-8 w-8" title="" />
-            <DaymarkWordmark className="text-[17px] leading-none" />
+            <DaywynMark className="h-8 w-8" title="" />
+            <DaywynWordmark className="text-[17px] leading-none" />
           </div>
           {eyebrow ? <span className="sr-only">{eyebrow}</span> : null}
           {typeof streak === "number" && streak > 0 ? (

@@ -30,7 +30,7 @@ async function signIn(formData: FormData): Promise<AuthState> {
   if (!data.user) return { error: "That email and password did not match." };
 
   const profile = await findProfileByAuthUserId(await getDb(), data.user.id);
-  if (!profile) return { error: "That email does not have a Daymark profile yet." };
+  if (!profile) return { error: "That email does not have a Daywyn profile yet." };
   redirect("/today");
 }
 
@@ -131,7 +131,7 @@ function friendlyAuthError(message: string): string {
   const lower = message.toLowerCase();
   if (lower.includes("invalid login")) return "That email and password did not match.";
   if (lower.includes("email not confirmed")) {
-    return "This email is not confirmed yet. Open the Daymark message we sent, confirm the account, then sign in. Check spam if you do not see it.";
+    return "This email is not confirmed yet. Open the Daywyn message we sent, confirm the account, then sign in. Check spam if you do not see it.";
   }
   if (lower.includes("already registered") || lower.includes("already been registered")) {
     return "That email already has an account. Sign in instead.";

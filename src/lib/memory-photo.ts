@@ -50,7 +50,7 @@ export async function copyLocalMemoryPhotos(userId: string, imagePaths: string[]
       await uploadBytes(imagePath, local, contentTypeFor(imagePath));
     } catch (error) {
       copiedProfiles.delete(userId);
-      console.error("[daymark] could not copy a photo to storage", storageMessage(error));
+      console.error("[daywyn] could not copy a photo to storage", storageMessage(error));
     }
   }
 }
@@ -68,7 +68,7 @@ export async function readMemoryPhoto(
     try {
       await uploadBytes(relativePath, local, contentType);
     } catch (error) {
-      console.error("[daymark] could not copy a photo to storage", storageMessage(error));
+      console.error("[daywyn] could not copy a photo to storage", storageMessage(error));
     }
     return { bytes: local, contentType };
   }
@@ -82,13 +82,13 @@ export async function removeProfilePhotos(userId: string): Promise<void> {
   const supabase = await createSupabase();
   const { data, error } = await supabase.storage.from(BUCKET).list(userId, { limit: 100 });
   if (error) {
-    console.error("[daymark] could not list photos to delete", error.message);
+    console.error("[daywyn] could not list photos to delete", error.message);
     return;
   }
   const paths = (data ?? []).filter((file) => file.id).map((file) => `${userId}/${file.name}`);
   if (paths.length === 0) return;
   const removed = await supabase.storage.from(BUCKET).remove(paths);
-  if (removed.error) console.error("[daymark] could not delete photos", removed.error.message);
+  if (removed.error) console.error("[daywyn] could not delete photos", removed.error.message);
 }
 
 async function storageReady(): Promise<boolean> {
@@ -105,7 +105,7 @@ async function uploadBytes(imagePath: string, bytes: Uint8Array, contentType: st
     upsert: true,
   });
   if (error) {
-    console.error("[daymark] photo upload failed", error.message);
+    console.error("[daywyn] photo upload failed", error.message);
     throw new Error("Photo upload failed.");
   }
 }

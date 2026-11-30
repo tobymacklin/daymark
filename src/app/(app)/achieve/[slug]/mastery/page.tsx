@@ -56,7 +56,7 @@ export default async function MasteryPage({ params }: MasteryPageProps) {
         <h2 className="text-[1.0625rem] font-semibold">How you complete it</h2>
         <ul className="mt-1 list-disc space-y-1 pl-5 text-[1.0625rem] leading-7">
           <li>Finish every achievement in {label}.</li>
-          <li>Daymark awards the XP with the achievement that completes the collection.</li>
+          <li>Daywyn awards the XP with the achievement that completes the collection.</li>
         </ul>
       </div>
 

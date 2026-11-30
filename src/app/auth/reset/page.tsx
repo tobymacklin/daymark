@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { DaymarkMark, DaymarkWordmark } from "@/components/brand/mark";
+import { DaywynMark, DaywynWordmark } from "@/components/brand/mark";
 import { ResetPasswordForm } from "@/components/onboarding/reset-password-form";
 import { createSupabase, supabaseConfigured } from "@/lib/authentication/supabase";
 
@@ -28,8 +28,8 @@ export default async function ResetPasswordPage({
     <div className="flex min-h-full flex-col bg-paper px-5 py-8 text-forest-ink sm:px-8">
       <div className="mx-auto w-full max-w-lg">
         <Link href="/" className="inline-flex items-center gap-2">
-          <DaymarkMark className="h-9 w-9" title="" />
-          <DaymarkWordmark className="text-2xl" />
+          <DaywynMark className="h-9 w-9" title="" />
+          <DaywynWordmark className="text-2xl" />
         </Link>
         <h1 className="mt-10 font-display text-4xl leading-tight">Choose a new password.</h1>
         <div className="mt-8">

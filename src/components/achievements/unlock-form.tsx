@@ -112,7 +112,7 @@ export function UnlockForm({
             artworkSrc={artworkSrc}
             photoSrc={state.photoSaved && state.memoryId ? `/media/memory/${state.memoryId}` : null}
             note={state.note}
-            fileName="daymark-achievement.png"
+            fileName="daywyn-achievement.png"
           />
         </div>
         {state.error ? (

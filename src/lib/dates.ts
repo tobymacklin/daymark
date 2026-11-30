@@ -1,7 +1,7 @@
 /**
  * Calendar-date helpers.
  *
- * Daymark's local-date policy: one experience is scheduled per calendar date,
+ * Daywyn's local-date policy: one experience is scheduled per calendar date,
  * and each user sees the one for the current date in their own timezone. A
  * "local date" is therefore a plain `YYYY-MM-DD` string with no time or zone
  * attached, and all arithmetic on it is done in UTC so it never drifts.

@@ -1,4 +1,4 @@
--- Daymark initial schema.
+-- Daywyn initial schema.
 -- Plain PostgreSQL so the same file runs on the embedded PGlite development
 -- driver and on a hosted Postgres (Supabase) later.
 --

@@ -7,7 +7,7 @@ import { getDb } from "@/lib/database";
 import { findProfileByAuthUserId, findUserBySessionToken, SESSION_DAYS, type User } from "./sessions";
 import { createSupabase, supabaseConfigured } from "./supabase";
 
-export const SESSION_COOKIE = "daymark_session";
+export const SESSION_COOKIE = "daywyn_session";
 
 /**
  * The signed-in user for this request, or null. Memoized per request.
@@ -32,7 +32,7 @@ async function findEmailUser(): Promise<User | null> {
     if (!data.user) return null;
     return findProfileByAuthUserId(await getDb(), data.user.id);
   } catch (error) {
-    console.error("[daymark] email session lookup failed", error);
+    console.error("[daywyn] email session lookup failed", error);
     return null;
   }
 }

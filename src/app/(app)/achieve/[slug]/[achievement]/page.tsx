@@ -174,7 +174,7 @@ export default async function AchievementDetailPage({ params }: AchievementPageP
               artworkSrc={achievementArtSrc(achievement.slug)}
               photoSrc={memory?.imagePath ? `/media/memory/${memory.id}` : null}
               note={memory?.note ?? null}
-              fileName={`daymark-${achievement.slug}.png`}
+              fileName={`daywyn-${achievement.slug}.png`}
             />
             {memory && !memory.imagePath ? (
               <AchievementPhotoForm

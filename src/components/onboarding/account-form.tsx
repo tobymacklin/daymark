@@ -34,7 +34,7 @@ export function AccountForm({ confirmed = false }: { confirmed?: boolean }) {
           We sent a confirmation message to <span className="font-semibold">{state.confirmEmail}</span>.
         </p>
         <p className="mt-3 text-base leading-7">
-          Open that email and confirm your Daymark account before you sign in. The account will not work until the
+          Open that email and confirm your Daywyn account before you sign in. The account will not work until the
           email is confirmed. Check spam if it is not in your inbox.
         </p>
         <Button

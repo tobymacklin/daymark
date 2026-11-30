@@ -249,7 +249,7 @@ export function TodayView({
                   line={`Experience completed · ${minutesLabel(active)} · ${active.category}`}
                   photoSrc={userPhoto}
                   note={note}
-                  fileName={`daymark-${numberLabel.replace(/\D/g, "")}.png`}
+                  fileName={`daywyn-${numberLabel.replace(/\D/g, "")}.png`}
                 />
               </div>
               {memoryId && !userPhoto ? (
@@ -425,7 +425,7 @@ export function TodayView({
         href="/about"
         className="mt-4 inline-flex min-h-12 items-center text-[1rem] font-medium text-action-green underline-offset-4 hover:underline"
       >
-        About Daymark
+        About Daywyn
       </Link>
     </div>
   );

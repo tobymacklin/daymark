@@ -45,10 +45,10 @@ export function ShareCard({
         return;
       }
       const file = new File([blob], fileName, { type: "image/png" });
-      const text = `${title} — Daymark`;
+      const text = `${title} — Daywyn`;
       try {
         if (navigator.canShare?.({ files: [file] })) {
-          await navigator.share({ files: [file], title: "Daymark", text });
+          await navigator.share({ files: [file], title: "Daywyn", text });
           return;
         }
       } catch (shareError) {
@@ -142,7 +142,7 @@ async function drawCard(canvas: HTMLCanvasElement, card: CardDraw) {
   if (mark) roundImage(ctx, mark, 80, 72, 108, 108, 24);
   ctx.fillStyle = GREEN;
   ctx.font = `700 52px ${display}`;
-  ctx.fillText("daymark.", mark ? 212 : 80, 96);
+  ctx.fillText("daywyn.", mark ? 212 : 80, 96);
   ctx.fillStyle = SOFT;
   ctx.font = `600 36px ${display}`;
   ctx.textAlign = "right";
@@ -211,7 +211,7 @@ async function drawCard(canvas: HTMLCanvasElement, card: CardDraw) {
 function fontFamily(className: string): string {
   const probe = document.createElement("span");
   probe.className = className;
-  probe.textContent = "daymark";
+  probe.textContent = "daywyn";
   document.body.appendChild(probe);
   const family = getComputedStyle(probe).fontFamily || "sans-serif";
   probe.remove();

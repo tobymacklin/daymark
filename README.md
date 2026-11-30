@@ -1,8 +1,8 @@
-# Daymark
+# Daywyn
 
 Make today different enough to remember.
 
-Daymark is a daily real-world experience app with three pillars:
+Daywyn is a daily real-world experience app with three pillars:
 
 1. **Today** — one shared free experience each day
 2. **Achieve** — hobby collections and self-reported achievements
@@ -29,7 +29,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 On first request the app:
 
-1. Opens `.daymark/pgdata`
+1. Opens `.daywyn/pgdata`
 2. Runs `supabase/migrations`
 3. Seeds daily experiences and three hobby collections
 

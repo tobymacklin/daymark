@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { DaymarkMark, DaymarkWordmark } from "@/components/brand/mark";
+import { DaywynMark, DaywynWordmark } from "@/components/brand/mark";
 import { getCurrentUser } from "@/lib/authentication/current-user";
 
 export default function HomePage() {
@@ -31,8 +31,8 @@ function LandingShell() {
       />
       <header className="relative mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-6 sm:px-8">
         <div className="flex items-center gap-2">
-          <DaymarkMark className="h-9 w-9" title="" />
-          <DaymarkWordmark className="text-2xl" />
+          <DaywynMark className="h-9 w-9" title="" />
+          <DaywynWordmark className="text-2xl" />
         </div>
         <Link href="/onboarding" className="text-sm font-medium text-forest-ink/75 hover:text-forest-ink">
           Enter
