@@ -93,6 +93,22 @@ export async function addProgress(
   return { ok: true };
 }
 
+export async function updateProgress(
+  db: Db,
+  userId: string,
+  entryId: string,
+  fields: { title: string; author: string | null; genre: string | null },
+): Promise<boolean> {
+  const rows = await db.query(
+    `update achievement_log
+     set title = $3, author = $4, genre = $5
+     where id = $1 and user_id = $2
+     returning id`,
+    [entryId, userId, fields.title, fields.author, fields.genre],
+  );
+  return rows.length > 0;
+}
+
 export async function removeProgress(db: Db, userId: string, entryId: string): Promise<void> {
   await db.query(`delete from achievement_log where id = $1 and user_id = $2`, [entryId, userId]);
 }

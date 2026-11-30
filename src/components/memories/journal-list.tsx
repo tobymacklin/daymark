@@ -4,12 +4,16 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { updatePersonalMemory, type MemoryEditState } from "@/app/actions/memories";
 import { Button } from "@/components/ui/button";
+import { GrowingField } from "@/components/ui/growing-field";
 import { PhotoField } from "@/components/ui/photo-field";
+import { ShareCard } from "@/components/share/share-card";
 import type { Memory } from "@/features/memories/service";
 import { MemoryNote } from "@/components/memories/memory-note";
+import { parseMemoryNote } from "@/features/daily/memory-prompts";
 import { NOTE_MAX_LENGTH } from "@/features/memories/service";
 import { hobbyName } from "@/lib/artwork";
-import { addDays, dayOfMonth, monthName, startOfWeek, weekdayName, type LocalDate } from "@/lib/dates";
+import { addDays, dayOfMonth, formatMedium, monthName, startOfWeek, weekdayName, type LocalDate } from "@/lib/dates";
+import { detailFields } from "../../../supabase/seed/collections";
 
 const initial: MemoryEditState = {};
 
@@ -216,22 +220,57 @@ function MemoryBody({
     </h3>
   );
 
+  const fields = memory.source.type === "achievement" ? detailFields(memory.source.achievementSlug) : [];
+  const parsed = parseMemoryNote(memory.note);
+  const reflection = parsed?.find((detail) => detail.label === "Note")?.value ?? (parsed ? "" : (memory.note ?? ""));
+
   if (editing) {
     return (
       <form action={action} encType="multipart/form-data" className="space-y-3">
         {title}
         <MemoryPhoto memory={memory} />
         <input type="hidden" name="memoryId" value={memory.id} />
-        <label className="block space-y-1">
-          <span className="text-[0.9375rem] font-medium">Title</span>
-          <input
-            name="title"
-            required
-            maxLength={120}
-            defaultValue={memory.title.replace(/\.$/, "")}
-            className="w-full min-h-12 rounded-xl border border-forest-ink/15 bg-white px-3 text-[1.0625rem] outline-none focus-visible:ring-2 focus-visible:ring-action-green"
-          />
-        </label>
+        {fields.length > 0 ? <input type="hidden" name="title" value={memory.title.replace(/\.$/, "")} /> : null}
+        {memory.source.type === "achievement" ? (
+          <input type="hidden" name="achievementSlug" value={memory.source.achievementSlug} />
+        ) : null}
+        {fields.length === 0 ? (
+          <label className="block space-y-1">
+            <span className="text-[0.9375rem] font-medium">Title</span>
+            <input
+              name="title"
+              required
+              maxLength={120}
+              defaultValue={memory.title.replace(/\.$/, "")}
+              className="w-full min-h-12 rounded-xl border border-forest-ink/15 bg-white px-3 text-[1.0625rem] outline-none focus-visible:ring-2 focus-visible:ring-action-green"
+            />
+          </label>
+        ) : (
+          fields.map((field) => (
+            <label key={field.label} className="block space-y-1">
+              <span className="text-[0.9375rem] font-medium">{field.label}</span>
+              <input type="hidden" name="detailLabel" value={field.label} />
+              {field.long ? (
+                <GrowingField
+                  name="detailValue"
+                  maxLength={NOTE_MAX_LENGTH}
+                  required
+                  defaultValue={parsed?.find((detail) => detail.label === field.label)?.value ?? ""}
+                  className="bg-white"
+                />
+              ) : (
+                <input
+                  name="detailValue"
+                  required
+                  maxLength={200}
+                  autoComplete="off"
+                  defaultValue={parsed?.find((detail) => detail.label === field.label)?.value ?? ""}
+                  className="w-full min-h-12 rounded-xl border border-forest-ink/15 bg-white px-3 text-[1.0625rem] outline-none focus-visible:ring-2 focus-visible:ring-action-green"
+                />
+              )}
+            </label>
+          ))
+        )}
         <label className="block space-y-1">
           <span className="text-[0.9375rem] font-medium">Date it happened</span>
           <input
@@ -243,12 +282,15 @@ function MemoryBody({
           />
         </label>
         <label className="block space-y-1">
-          <span className="text-[0.9375rem] font-medium">Your reflection</span>
+          <span className="text-[0.9375rem] font-medium">
+            {fields.length > 0 ? "Note" : "Your reflection"}
+            {fields.length > 0 ? <span className="font-normal text-ink-soft"> optional</span> : null}
+          </span>
           <textarea
-            name="note"
+            name={fields.length > 0 ? "reflection" : "note"}
             rows={3}
             maxLength={NOTE_MAX_LENGTH}
-            defaultValue={memory.note ?? ""}
+            defaultValue={fields.length > 0 ? reflection : (memory.note ?? "")}
             className="w-full rounded-xl border border-forest-ink/15 bg-white px-3 py-2 text-[1.0625rem] leading-7 outline-none focus-visible:ring-2 focus-visible:ring-action-green"
           />
         </label>
@@ -280,13 +322,32 @@ function MemoryBody({
         <p className="mt-1 text-[1rem] text-ink-soft">No reflection yet.</p>
       ) : null}
       <MemoryPhoto memory={memory} />
-      <button
-        type="button"
-        onClick={() => setEditing(true)}
-        className="mt-1 inline-flex min-h-12 items-center text-[1rem] font-semibold text-action-green underline-offset-4 hover:underline"
-      >
-        {editLabel}
-      </button>
+      <div className="mt-1 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          className="inline-flex min-h-12 items-center text-[1rem] font-semibold text-action-green underline-offset-4 hover:underline"
+        >
+          {editLabel}
+        </button>
+        <MemoryShare memory={memory} />
+      </div>
     </div>
   );
+}
+
+function MemoryShare({ memory }: { memory: Memory }) {
+  const shared = {
+    variant: "link" as const,
+    title: memory.title.replace(/\.$/, ""),
+    dateLabel: formatMedium(memory.date),
+    photoSrc: memory.imagePath ? `/media/memory/${memory.id}` : null,
+    note: memory.note,
+    fileName: `daywyn-${memory.id.slice(0, 8)}.png`,
+  };
+  if (memory.source.type === "achievement") {
+    const hobby = hobbyName(memory.source.collectionSlug, memory.source.collectionName);
+    return <ShareCard {...shared} kicker={`${hobby} achievement`} line={memory.source.description} />;
+  }
+  return <ShareCard {...shared} kicker="Moment" line={memory.source.prompt} />;
 }

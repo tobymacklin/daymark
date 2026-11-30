@@ -5,7 +5,9 @@ import { requireUser } from "@/lib/authentication/current-user";
 import { getDb } from "@/lib/database";
 import { isLocalDate, localDateInTimezone } from "@/lib/dates";
 import { photoFile, photoProblem, writeMemoryPhoto } from "@/lib/memory-photo";
+import { composeDetailNote } from "@/features/daily/memory-prompts";
 import { NOTE_MAX_LENGTH, setMemoryImage, updateMemory } from "@/features/memories/service";
+import { detailFields } from "../../../supabase/seed/collections";
 
 export type MemoryEditState = {
   error?: string;
@@ -45,8 +47,23 @@ export async function updatePersonalMemory(
   const user = await requireUser();
   const memoryId = String(formData.get("memoryId") ?? "");
   const title = String(formData.get("title") ?? "").trim();
-  const noteRaw = String(formData.get("note") ?? "");
-  const note = noteRaw.trim() ? noteRaw.trim().slice(0, NOTE_MAX_LENGTH) : null;
+  const slug = String(formData.get("achievementSlug") ?? "");
+  const fields = slug ? detailFields(slug) : [];
+  const labels = formData.getAll("detailLabel").map(String);
+  const values = formData.getAll("detailValue").map(String);
+  let note: string | null;
+  if (fields.length > 0) {
+    for (const field of fields) {
+      const index = labels.findIndex((label) => label === field.label);
+      if (index < 0 || !values[index]?.trim()) {
+        return { error: `Add ${field.label.toLowerCase()} before saving.` };
+      }
+    }
+    note = composeDetailNote(labels, values, String(formData.get("reflection") ?? ""), NOTE_MAX_LENGTH);
+  } else {
+    const noteRaw = String(formData.get("note") ?? "");
+    note = noteRaw.trim() ? noteRaw.trim().slice(0, NOTE_MAX_LENGTH) : null;
+  }
   const date = String(formData.get("date") ?? "");
 
   if (!title) return { error: "Add a title." };

@@ -8,21 +8,8 @@ import { photoFile, photoProblem, writeMemoryPhoto } from "@/lib/memory-photo";
 import { getCollection, unlockAchievement } from "@/features/achievements/service";
 import { listProgress, progressGoal } from "@/features/achievements/progress";
 import { NOTE_MAX_LENGTH, setMemoryImage } from "@/features/memories/service";
+import { composeDetailNote } from "@/features/daily/memory-prompts";
 import { detailFields } from "../../../supabase/seed/collections";
-
-function achievementNote(labels: string[], values: string[], note: string): string | null {
-  const lines: string[] = [];
-  labels.forEach((label, index) => {
-    const cleaned = (values[index] ?? "").trim().replace(/\s+/g, " ").slice(0, NOTE_MAX_LENGTH);
-    const name = label.trim().slice(0, 48);
-    if (cleaned && name && !name.includes(":")) lines.push(`${name}: ${cleaned}`);
-  });
-  const cleanedNote = note.trim().replace(/\s+/g, " ").slice(0, NOTE_MAX_LENGTH);
-  if (!cleanedNote) return lines.length > 0 ? lines.join("\n") : null;
-  if (lines.length === 0) return cleanedNote;
-  lines.push(`Note: ${cleanedNote}`);
-  return lines.join("\n");
-}
 
 export type UnlockState = {
   error?: string;
@@ -79,10 +66,11 @@ export async function unlockSelfReportedAchievement(
     if (problem) return { error: problem };
   }
 
-  const note = achievementNote(
+  const note = composeDetailNote(
     formData.getAll("detailLabel").map(String),
     formData.getAll("detailValue").map(String),
     String(formData.get("note") ?? ""),
+    NOTE_MAX_LENGTH,
   );
   const today = localDateInTimezone(new Date(), user.timezone);
   const result = await unlockAchievement(db, {

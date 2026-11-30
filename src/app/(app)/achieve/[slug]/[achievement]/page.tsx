@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import { AchievementArtwork } from "@/components/achievements/achievement-artwork";
 import { ProgressLog } from "@/components/achievements/progress-log";
 import { AchievementPhotoForm } from "@/components/achievements/achievement-photo-form";
+import { CompletedDetails } from "@/components/achievements/completed-details";
 import { ShareCard } from "@/components/share/share-card";
 import { UnlockForm } from "@/components/achievements/unlock-form";
-import { MemoryNote } from "@/components/memories/memory-note";
 import { getCollection } from "@/features/achievements/service";
 import { getPinned, listProgress, progressGoal } from "@/features/achievements/progress";
 import { pinAchievement } from "@/app/actions/progress";
@@ -158,7 +158,16 @@ export default async function AchievementDetailPage({ params }: AchievementPageP
                 className="mx-auto block max-h-[28rem] w-auto max-w-full rounded-2xl"
               />
             ) : null}
-            {memory?.note ? <MemoryNote note={memory.note} /> : null}
+            {memory ? (
+              <CompletedDetails
+                memoryId={memory.id}
+                title={memory.title}
+                date={memory.date}
+                note={memory.note}
+                slug={achievement.slug}
+                fields={detailFields(achievement.slug)}
+              />
+            ) : null}
             <p className="text-[1.0625rem] text-action-green">
               Completed
               {achievement.unlockedAt
@@ -178,6 +187,9 @@ export default async function AchievementDetailPage({ params }: AchievementPageP
               artworkSrc={achievementArtSrc(achievement.slug)}
               photoSrc={memory?.imagePath ? `/media/memory/${memory.id}` : null}
               note={memory?.note ?? null}
+              lines={entries.map((entry) =>
+                [entry.title, entry.author, entry.genre].filter((part) => part && part.trim()).join(" · "),
+              )}
               fileName={`daywyn-${achievement.slug}.png`}
             />
             {memory && !memory.imagePath ? (

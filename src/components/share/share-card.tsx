@@ -20,6 +20,10 @@ export type ShareCardProps = {
   artworkSrc?: string | null;
   photoSrc?: string | null;
   note?: string | null;
+  /** Extra lines worth keeping on the card, such as a finished list. */
+  lines?: string[] | null;
+  variant?: "button" | "link";
+  label?: string;
   fileName: string;
 };
 
@@ -31,6 +35,9 @@ export function ShareCard({
   artworkSrc,
   photoSrc,
   note,
+  lines,
+  variant = "button",
+  label = "Share",
   fileName,
 }: ShareCardProps) {
   const [pending, setPending] = useState(false);
@@ -41,7 +48,7 @@ export function ShareCard({
     setError(null);
     try {
       const canvas = document.createElement("canvas");
-      await drawCard(canvas, { kicker, title, line, dateLabel, artworkSrc, photoSrc, note });
+      await drawCard(canvas, { kicker, title, line, dateLabel, artworkSrc, photoSrc, note, lines });
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
       if (!blob) {
         setError("The card could not be prepared.");
@@ -77,9 +84,20 @@ export function ShareCard({
           {error}
         </p>
       ) : null}
-      <Button type="button" onClick={() => void onShare()} disabled={pending}>
-        {pending ? "Preparing…" : "Share"}
-      </Button>
+      {variant === "link" ? (
+        <button
+          type="button"
+          onClick={() => void onShare()}
+          disabled={pending}
+          className="inline-flex min-h-12 items-center text-[1rem] font-semibold text-action-green underline-offset-4 hover:underline disabled:opacity-50"
+        >
+          {pending ? "Preparing…" : label}
+        </button>
+      ) : (
+        <Button type="button" onClick={() => void onShare()} disabled={pending}>
+          {pending ? "Preparing…" : label}
+        </Button>
+      )}
     </div>
   );
 }
@@ -92,6 +110,7 @@ type CardDraw = {
   artworkSrc?: string | null;
   photoSrc?: string | null;
   note?: string | null;
+  lines?: string[] | null;
 };
 
 async function drawCard(canvas: HTMLCanvasElement, card: CardDraw) {
@@ -114,6 +133,8 @@ async function drawCard(canvas: HTMLCanvasElement, card: CardDraw) {
   measure.font = `500 40px ${body}`;
   const details = detailRows(measure, card.note, textWidth);
   const prose = details ? [] : proseLines(measure, card.note, textWidth);
+  measure.font = `500 36px ${body}`;
+  const kept = keptLines(measure, card.lines, textWidth);
   measure.font = `600 36px ${display}`;
   const taglines = wrap(measure, TAGLINE, textWidth);
 
@@ -129,7 +150,7 @@ async function drawCard(canvas: HTMLCanvasElement, card: CardDraw) {
   height += titleLines.length * 88 + 24;
   height += metaLines.length * 52;
   if (card.dateLabel) height += 56;
-  height += detailsHeight(details) + proseHeight(prose);
+  height += detailsHeight(details) + proseHeight(prose) + keptHeight(kept);
   if (photoBox) height += 36 + photoBox.height;
   height += 72 + taglines.length * 48 + 56;
 
@@ -204,6 +225,16 @@ async function drawCard(canvas: HTMLCanvasElement, card: CardDraw) {
     for (const proseLine of prose) {
       ctx.fillText(proseLine, 80, y);
       y += 52;
+    }
+  }
+
+  if (kept.length > 0) {
+    y += 16;
+    ctx.fillStyle = INK;
+    ctx.font = `500 36px ${body}`;
+    for (const keptLine of kept) {
+      ctx.fillText(keptLine, 80, y);
+      y += 48;
     }
   }
 
@@ -290,6 +321,18 @@ function detailsHeight(details: DetailRow[] | null): number {
 
 function proseHeight(lines: string[]): number {
   return lines.length > 0 ? 20 + lines.length * 52 : 0;
+}
+
+function keptLines(ctx: CanvasRenderingContext2D, lines: string[] | null | undefined, maxWidth: number): string[] {
+  const source = (lines ?? []).map((line) => line.trim()).filter(Boolean);
+  const shown = source.slice(0, 12);
+  const wrapped = shown.flatMap((line) => wrap(ctx, line, maxWidth).slice(0, 2));
+  if (source.length > shown.length) wrapped.push(`And ${source.length - shown.length} more`);
+  return wrapped;
+}
+
+function keptHeight(lines: string[]): number {
+  return lines.length > 0 ? 16 + lines.length * 48 : 0;
 }
 
 function fittedPhoto(image: HTMLImageElement, maxWidth: number, maxHeight: number): { width: number; height: number } {

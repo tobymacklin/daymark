@@ -209,6 +209,21 @@ export function composeMemoryNote(prompts: MemoryPrompt[], labels: string[], val
   return lines.length > 0 ? lines.join("\n") : null;
 }
 
+/** Facts an achievement asks for, plus an optional note on the last line. */
+export function composeDetailNote(labels: string[], values: string[], note: string, max = 2000): string | null {
+  const lines: string[] = [];
+  labels.forEach((label, index) => {
+    const cleaned = (values[index] ?? "").trim().replace(/\s+/g, " ").slice(0, max);
+    const name = label.trim().slice(0, 48);
+    if (cleaned && name && !name.includes(":")) lines.push(`${name}: ${cleaned}`);
+  });
+  const cleanedNote = note.trim().replace(/\s+/g, " ").slice(0, max);
+  if (!cleanedNote) return lines.length > 0 ? lines.join("\n") : null;
+  if (lines.length === 0) return cleanedNote;
+  lines.push(`Note: ${cleanedNote}`);
+  return lines.join("\n");
+}
+
 const DETAIL_LINE = /^([^:\n]{1,48}):\s+(\S.*)$/;
 
 /** Reads a note written by `composeMemoryNote`. A free sentence stays prose. */
