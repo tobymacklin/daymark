@@ -17,6 +17,12 @@ export default function AboutPage() {
         Daywyn is a place to make one day different enough to remember.
       </p>
 
+      <h2 className="mt-6 text-[1.0625rem] font-semibold">The name</h2>
+      <p className="mt-2 text-[1.0625rem] leading-7">
+        Daywyn is day and wyn. Wyn is an old word for joy. The name is for an ordinary day that held a little of it: a
+        book, a bake, a photograph, kept so you can find that day again.
+      </p>
+
       <h2 className="mt-6 text-[1.0625rem] font-semibold">Why a single experience</h2>
       <p className="mt-2 text-[1.0625rem] leading-7">
         Days that look like each other are hard to find later. A memory needs something to hold onto: a new task, a
