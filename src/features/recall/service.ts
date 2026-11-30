@@ -229,13 +229,14 @@ async function finishWeekly(
   reviewId: string,
   sunday: LocalDate,
   result: RecallResult,
+  response: string | null,
 ): Promise<RevealedMemory | null> {
   const [closed] = await db.query<{ memory_id: string }>(
     `update memory_reviews
-     set completed_at = now(), result = $4
+     set completed_at = now(), result = $4, user_response = $5
      where id = $1 and user_id = $2 and period_on = $3::date and completed_at is null
      returning memory_entry_id as memory_id`,
-    [reviewId, userId, sunday, result],
+    [reviewId, userId, sunday, result, response],
   );
   if (!closed) return null;
   const memories = await listJournalMemories(db, userId);
@@ -251,7 +252,14 @@ export async function answerWeeklyRecall(
   if (!due || due.id !== input.reviewId) return null;
   if (due.kind === "solo" || !due.choices.some((choice) => choice.id === input.choiceId)) return null;
   const correct = input.choiceId === due.memoryId;
-  const memory = await finishWeekly(db, input.userId, input.reviewId, recallSunday(input.today), correct ? "recognized" : "revealed");
+  const memory = await finishWeekly(
+    db,
+    input.userId,
+    input.reviewId,
+    recallSunday(input.today),
+    correct ? "recognized" : "revealed",
+    input.choiceId,
+  );
   return memory ? { memory, result: correct ? "recognized" : "revealed", correct } : null;
 }
 
@@ -261,7 +269,43 @@ export async function revealWeeklyRecall(
 ): Promise<RevealedMemory | null> {
   const due = await getDueReview(db, input.userId, input.today);
   if (!due || due.id !== input.reviewId) return null;
-  return finishWeekly(db, input.userId, input.reviewId, recallSunday(input.today), "revealed");
+  return finishWeekly(db, input.userId, input.reviewId, recallSunday(input.today), "revealed", null);
+}
+
+export type FinishedRecall = {
+  tone: "correct" | "missed" | "shown";
+  line: string;
+  detail: string | null;
+  memory: RevealedMemory;
+};
+
+/** What this Sunday's recall showed after it was answered. Stays until next Sunday. */
+export async function getFinishedRecall(db: Db, userId: string, today: LocalDate): Promise<FinishedRecall | null> {
+  const sunday = recallSunday(today);
+  const [row] = await db.query<{ result: RecallResult; user_response: string | null; memory_id: string }>(
+    `select result, user_response, memory_entry_id as memory_id
+     from memory_reviews
+     where user_id = $1 and period_on = $2::date and completed_at is not null`,
+    [userId, sunday],
+  );
+  if (!row) return null;
+  const memories = await listJournalMemories(db, userId);
+  const memory = memories.find((item) => item.id === row.memory_id);
+  if (!memory) return null;
+  const title = plainTitle(memory.title);
+  const picked = row.user_response ? memories.find((item) => item.id === row.user_response) : null;
+  if (row.result === "recognized") {
+    return { tone: "correct", line: "That was the one.", detail: null, memory: toRevealed(memory) };
+  }
+  if (picked && picked.id !== memory.id) {
+    return {
+      tone: "missed",
+      line: "Not that one.",
+      detail: `You picked ${plainTitle(picked.title)}. It was ${title}.`,
+      memory: toRevealed(memory),
+    };
+  }
+  return { tone: "shown", line: "Here’s the one from that day.", detail: null, memory: toRevealed(memory) };
 }
 
 type ReviewTarget = RevealedMemory & { experienceId: string };

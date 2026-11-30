@@ -47,6 +47,8 @@ export function RecallPanel({ review }: { review: DueReview }) {
       <p className="text-xs uppercase tracking-[0.16em] text-sage">Sunday recall</p>
       <h2 className="mt-3 font-display text-[1.75rem] font-semibold leading-tight">{review.question}</h2>
 
+      {pending ? <p className="mt-4 text-[1rem] text-warm-cream/80">Checking…</p> : null}
+
       {review.choices.length > 0 ? (
         <form action={answerAction} className={review.kind === "photo" ? "mt-5 grid grid-cols-2 gap-3" : "mt-5 flex flex-col gap-3"}>
           <input type="hidden" name="reviewId" value={review.id} />
