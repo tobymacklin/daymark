@@ -47,17 +47,13 @@ export function JournalList({ memories }: { memories: Memory[] }) {
             <span className="block text-[1rem] leading-tight text-ink-soft">{monthName(group.date)}</span>
           </span>
         </h2>
-            <div className="mt-2 space-y-4">
+            <div className="mt-3 space-y-3">
               {moments.map((memory) => (
                 <Moment key={memory.id} memory={memory} />
               ))}
-              {records.length > 0 ? (
-                <ul className="divide-y divide-forest-ink/10">
-                  {records.map((memory) => (
-                    <Record key={memory.id} memory={memory} />
-                  ))}
-                </ul>
-              ) : null}
+              {records.map((memory) => (
+                <Record key={memory.id} memory={memory} />
+              ))}
             </div>
           </section>
         );
@@ -72,16 +68,23 @@ function MemoryPhoto({ memory }: { memory: Memory }) {
     <img
       src={`/media/memory/${memory.id}`}
       alt={`Your photo for ${memory.title.replace(/\.$/, "")}`}
-      className="mx-auto mt-2 block max-h-[28rem] w-auto max-w-full rounded-2xl"
+      className="mt-3 block max-h-[28rem] w-auto max-w-full rounded-xl"
     />
+  );
+}
+
+function EntryLabel({ children }: { children: string }) {
+  return (
+    <p className="inline-flex rounded-full bg-sage px-2.5 py-1 text-[0.75rem] font-semibold tracking-wide text-action-green">
+      {children}
+    </p>
   );
 }
 
 function Moment({ memory }: { memory: Memory }) {
   return (
-    <article>
-      <p className="text-[0.8125rem] font-medium tracking-wide text-ink-soft">MOMENT</p>
-      <MemoryPhoto memory={memory} />
+    <article className="rounded-2xl bg-white px-4 py-4">
+      <EntryLabel>Moment</EntryLabel>
       <MemoryBody memory={memory} prominent editLabel="Edit memory" saveLabel="Save memory" />
     </article>
   );
@@ -93,9 +96,8 @@ function Record({ memory }: { memory: Memory }) {
     ? hobbyName(memory.source.collectionSlug, memory.source.collectionName)
     : "Achievement";
   return (
-    <li className="py-3">
-      <p className="text-[0.8125rem] font-medium tracking-wide text-ink-soft">{hobby.toUpperCase()} ACHIEVEMENT</p>
-      <MemoryPhoto memory={memory} />
+    <article className="rounded-2xl bg-white px-4 py-4">
+      <EntryLabel>{`${hobby} achievement`}</EntryLabel>
       <MemoryBody memory={memory} prominent={false} editLabel="Edit achievement" saveLabel="Save achievement" />
       <Link
         href={`/achieve/${memory.source.collectionSlug}/${memory.source.achievementSlug}`}
@@ -103,7 +105,7 @@ function Record({ memory }: { memory: Memory }) {
       >
         Open achievement
       </Link>
-    </li>
+    </article>
   );
 }
 
@@ -121,9 +123,17 @@ function MemoryBody({
   const [editing, setEditing] = useState(false);
   const [state, action, pending] = useActionState(updatePersonalMemory, initial);
 
+  const title = (
+    <h3 className="mt-3 font-display text-[1.25rem] font-semibold leading-snug">
+      {memory.title.replace(/\.$/, "")}
+    </h3>
+  );
+
   if (editing) {
     return (
-      <form action={action} encType="multipart/form-data" className="mt-2 space-y-3">
+      <form action={action} encType="multipart/form-data" className="space-y-3">
+        {title}
+        <MemoryPhoto memory={memory} />
         <input type="hidden" name="memoryId" value={memory.id} />
         <label className="block space-y-1">
           <span className="text-[0.9375rem] font-medium">Title</span>
@@ -175,15 +185,14 @@ function MemoryBody({
   }
 
   return (
-    <div className={memory.imagePath && prominent ? "mt-3" : ""}>
-      <h3 className={`font-display font-semibold leading-snug ${prominent ? "text-[1.35rem]" : "text-[1.0625rem]"}`}>
-        {memory.title.replace(/\.$/, "")}
-      </h3>
+    <div>
+      {title}
       {memory.note ? (
         <MemoryNote note={memory.note} />
       ) : prominent ? (
         <p className="mt-1 text-[1rem] text-ink-soft">No reflection yet.</p>
       ) : null}
+      <MemoryPhoto memory={memory} />
       <button
         type="button"
         onClick={() => setEditing(true)}
