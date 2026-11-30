@@ -35,7 +35,7 @@ function LandingShell() {
           <DaywynWordmark className="text-2xl" />
         </div>
         <Link href="/onboarding" className="text-sm font-medium text-forest-ink/75 hover:text-forest-ink">
-          Enter
+          Login
         </Link>
       </header>
 
@@ -52,7 +52,7 @@ function LandingShell() {
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
           <Link
-            href="/onboarding"
+            href="/onboarding?mode=create"
             className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-control)] bg-action-green px-5 text-[15px] font-medium text-warm-cream transition-colors hover:bg-action-green-hover"
           >
             Start today

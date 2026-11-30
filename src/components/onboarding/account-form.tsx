@@ -8,8 +8,14 @@ const initial: AuthState = {};
 
 type Mode = "create" | "sign-in" | "forgot";
 
-export function AccountForm({ confirmed = false }: { confirmed?: boolean }) {
-  const [mode, setMode] = useState<Mode>("sign-in");
+export function AccountForm({
+  confirmed = false,
+  initialMode = "sign-in",
+}: {
+  confirmed?: boolean;
+  initialMode?: Mode;
+}) {
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [timezone, setTimezone] = useState("UTC");
   const [showSignIn, setShowSignIn] = useState(false);
   const [state, action, pending] = useActionState(signInWithEmail, initial);
