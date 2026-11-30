@@ -141,6 +141,17 @@ export async function getScheduledDay(db: Db, date: LocalDate): Promise<Schedule
   return { date, primary: toExperience(row), alternative };
 }
 
+/** People who finished this calendar day's experience, whichever version they chose. */
+export async function countDayCompletions(db: Db, date: LocalDate): Promise<number> {
+  const [row] = await db.query<{ people: number }>(
+    `select count(*)::int as people
+     from user_experience_completions
+     where scheduled_date = $1::date`,
+    [date],
+  );
+  return row?.people ?? 0;
+}
+
 /** The scheduled day, filling the schedule first if this date has nothing yet. */
 async function getOrScheduleDay(db: Db, date: LocalDate): Promise<ScheduledDay | null> {
   const scheduled = await getScheduledDay(db, date);

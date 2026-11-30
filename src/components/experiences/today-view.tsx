@@ -6,6 +6,7 @@ import { completeDailyExperience, type CompleteState } from "@/app/actions/daily
 import { pinAchievement } from "@/app/actions/progress";
 import { addMemoryPhoto, type MemoryEditState } from "@/app/actions/memories";
 import { Button } from "@/components/ui/button";
+import { CompletionCount } from "@/components/ui/completion-count";
 import { GrowingField } from "@/components/ui/growing-field";
 import { PhotoField } from "@/components/ui/photo-field";
 import { ProgressLog } from "@/components/achievements/progress-log";
@@ -35,6 +36,7 @@ type TodayViewProps = {
   levelUpTitle: string | null;
   photoFailed: boolean;
   pinned: PinnedAchievement | null;
+  completedBy: number;
 };
 
 const photoInitial: MemoryEditState = {};
@@ -182,6 +184,7 @@ export function TodayView({
   levelUpTitle,
   photoFailed,
   pinned,
+  completedBy,
 }: TodayViewProps) {
   const [method, setMethod] = useState<"primary" | "alternative">("primary");
   const [started, setStarted] = useState(false);
@@ -357,6 +360,9 @@ export function TodayView({
               </div>
             </form>
           )}
+          <div className="mt-4 flex justify-end">
+            <CompletionCount count={completedBy} />
+          </div>
         </div>
       </article>
 

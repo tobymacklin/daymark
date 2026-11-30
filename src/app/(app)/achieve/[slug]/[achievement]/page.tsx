@@ -16,6 +16,7 @@ import { hobbyName } from "@/lib/artwork";
 import { getDb } from "@/lib/database";
 import { formatMedium, localDateInTimezone } from "@/lib/dates";
 import { RARITY_LABEL } from "@/lib/theme";
+import { CompletionCount } from "@/components/ui/completion-count";
 import { detailFields } from "../../../../../../supabase/seed/collections";
 
 export const instant = false;
@@ -91,6 +92,9 @@ export default async function AchievementDetailPage({ params }: AchievementPageP
             {RARITY_LABEL[achievement.rarity]}
             <span className="whitespace-nowrap tabular"> · {achievement.xp} XP</span>
           </p>
+          <div className="mt-2 flex justify-center sm:justify-start">
+            <CompletionCount count={achievement.completedBy} />
+          </div>
         </div>
       </div>
 

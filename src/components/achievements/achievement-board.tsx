@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { MasterySeal } from "@/components/achievements/mastery-seal";
+import { CompletionCount } from "@/components/ui/completion-count";
 import { PinImage } from "@/components/achievements/pin-image";
 import { RARITY_LABEL, RARITY_ORDER } from "@/lib/theme";
 import type { Rarity } from "../../../supabase/seed/collections";
@@ -15,6 +16,7 @@ export type BoardItem = {
   xp: number;
   state: "unlocked" | "available" | "locked";
   art: string | null;
+  completedBy: number;
 };
 
 export type BoardMastery = {
@@ -22,6 +24,7 @@ export type BoardMastery = {
   xp: number;
   earned: boolean;
   theme: string;
+  completedBy: number;
 };
 
 export function AchievementBoard({
@@ -170,7 +173,10 @@ function AchievementRow({ item, collectionSlug }: { item: BoardItem; collectionS
         <span className="block pt-[7px] pb-[5px] text-[0.9375rem] leading-5 text-ink-soft">{item.task}</span>
         <XpLine label={RARITY_LABEL[item.rarity]} xp={item.xp} />
       </span>
-      <span className="text-[0.875rem] text-ink-soft">{statusLabel(item.state)}</span>
+      <span className="flex shrink-0 flex-col items-end gap-1">
+        <span className="text-[0.875rem] text-ink-soft">{statusLabel(item.state)}</span>
+        <CompletionCount count={item.completedBy} />
+      </span>
     </Link>
   );
 }
@@ -183,7 +189,10 @@ function MasteryRow({ mastery, collectionSlug }: { mastery: BoardMastery; collec
         <span className="block truncate text-[1.0625rem] font-medium">{mastery.title}</span>
         <XpLine label="Mastery" xp={mastery.xp} />
       </span>
-      <span className="text-[0.875rem] text-ink-soft">{mastery.earned ? "Done" : "Ahead"}</span>
+      <span className="flex shrink-0 flex-col items-end gap-1">
+        <span className="text-[0.875rem] text-ink-soft">{mastery.earned ? "Done" : "Ahead"}</span>
+        <CompletionCount count={mastery.completedBy} />
+      </span>
     </Link>
   );
 }

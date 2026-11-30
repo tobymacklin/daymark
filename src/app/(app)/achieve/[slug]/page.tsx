@@ -47,6 +47,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
           xp: collection.masteryXp,
           earned: collection.mastered,
           theme: collection.theme,
+          completedBy: collection.masteredBy,
         }}
         items={collection.achievements.map((achievement) => ({
           slug: achievement.slug,
@@ -56,6 +57,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
           xp: achievement.xp,
           state: achievement.state,
           art: achievementArtSrc(achievement.slug),
+          completedBy: achievement.completedBy,
         }))}
       />
     </div>

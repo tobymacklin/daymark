@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/authentication/current-user";
 import { hobbyName } from "@/lib/artwork";
 import { getDb } from "@/lib/database";
 import { formatMedium, localDateInTimezone } from "@/lib/dates";
+import { CompletionCount } from "@/components/ui/completion-count";
 
 export const instant = false;
 
@@ -46,6 +47,9 @@ export default async function MasteryPage({ params }: MasteryPageProps) {
             Mastery
             <span className="whitespace-nowrap tabular"> · {collection.masteryXp} XP</span>
           </p>
+          <div className="mt-2 flex justify-center sm:justify-start">
+            <CompletionCount count={collection.masteredBy} />
+          </div>
           <p className="mt-2 text-[1.0625rem] leading-7">
             The exclusive achievement for completing every {label} goal. One per collection.
           </p>

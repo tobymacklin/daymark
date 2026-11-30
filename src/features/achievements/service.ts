@@ -42,6 +42,8 @@ export type Achievement = {
   unlockedAt: string | null;
   /** The memory created by unlocking, when unlocked. */
   memoryId: string | null;
+  /** People who have completed this achievement. */
+  completedBy: number;
   prerequisites: AchievementPrerequisite[];
 };
 
@@ -49,6 +51,8 @@ export type CollectionDetail = CollectionSummary & {
   achievements: Achievement[];
   mastered: boolean;
   masteryXp: number;
+  /** People who have finished every achievement in the collection. */
+  masteredBy: number;
 };
 
 type CollectionRow = {
@@ -168,6 +172,22 @@ export async function getCollection(db: Db, userId: string, slug: string): Promi
     [row.id],
   );
 
+  const completionRows = await db.query<{ achievement_id: string; people: number }>(
+    `select a.id as achievement_id, count(ua.id)::int as people
+     from achievements a
+     left join user_achievements ua on ua.achievement_id = a.id
+     where a.collection_id = $1 and a.status = 'published'
+     group by a.id`,
+    [row.id],
+  );
+  const completedBy = new Map(completionRows.map((item) => [item.achievement_id, item.people]));
+  const [masteryCount] = await db.query<{ people: number }>(
+    `select count(*)::int as people
+     from xp_transactions
+     where event_type = 'collection_mastery' and idempotency_key = $1`,
+    [`mastery:${row.id}`],
+  );
+
   const byId = new Map(achievementRows.map((achievement) => [achievement.id, achievement]));
   const achievements: Achievement[] = achievementRows.map((achievement) => {
     const prerequisites = prerequisiteRows
@@ -201,6 +221,7 @@ export async function getCollection(db: Db, userId: string, slug: string): Promi
       state,
       unlockedAt: achievement.unlocked_at ? new Date(achievement.unlocked_at).toISOString() : null,
       memoryId: achievement.memory_id,
+      completedBy: completedBy.get(achievement.id) ?? 0,
       prerequisites,
     };
   });
@@ -211,6 +232,7 @@ export async function getCollection(db: Db, userId: string, slug: string): Promi
     achievements,
     mastered: collection.total > 0 && collection.unlocked === collection.total,
     masteryXp: MASTERY_XP,
+    masteredBy: masteryCount?.people ?? 0,
   };
 }
 

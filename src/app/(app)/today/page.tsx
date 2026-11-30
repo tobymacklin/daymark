@@ -2,7 +2,7 @@ import { TodayView } from "@/components/experiences/today-view";
 import { requireUser } from "@/lib/authentication/current-user";
 import { launchDate } from "@/lib/config";
 import { getDb } from "@/lib/database";
-import { DAILY_XP, getToday } from "@/features/daily/service";
+import { countDayCompletions, DAILY_XP, getToday } from "@/features/daily/service";
 import { getMemory } from "@/features/memories/service";
 import { getDueReview } from "@/features/recall/service";
 import { getPinned } from "@/features/achievements/progress";
@@ -67,6 +67,7 @@ export default async function TodayPage({ searchParams }: TodayPageProps) {
       levelUpTitle={levelUpTitle}
       photoFailed={params.photo === "failed"}
       pinned={await getPinned(db, user.id)}
+      completedBy={await countDayCompletions(db, today.date)}
     />
   );
 }
