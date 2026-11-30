@@ -1,140 +1,101 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import {
-  chooseHintOption,
-  revealMemory,
-  snoozeRecall,
-  submitFreeRecall,
-  type RecallState,
-} from "@/app/actions/recall";
-import { Button } from "@/components/ui/button";
-import type { DueReview, HintOption } from "@/features/recall/service";
+import { useActionState } from "react";
+import Link from "next/link";
+import { answerWeeklyRecall, revealWeeklyRecall, type RecallState } from "@/app/actions/recall";
+import type { DueReview } from "@/features/recall/service";
 import { formatMedium } from "@/lib/dates";
-
-type RecallPanelProps = {
-  review: DueReview;
-  hints: HintOption[];
-};
 
 const initial: RecallState = {};
 
-export function RecallPanel({ review, hints }: RecallPanelProps) {
-  const [mode, setMode] = useState<"free" | "hint">("free");
-  const [freeState, freeAction, freePending] = useActionState(submitFreeRecall, initial);
-  const [hintState, hintAction, hintPending] = useActionState(chooseHintOption, initial);
-  const [revealState, revealAction, revealPending] = useActionState(revealMemory, initial);
-
-  const outcome = freeState.revealed
-    ? freeState
-    : hintState.revealed
-      ? hintState
-      : revealState.revealed
-        ? revealState
-        : null;
+export function RecallPanel({ review }: { review: DueReview }) {
+  const [answerState, answerAction, answerPending] = useActionState(answerWeeklyRecall, initial);
+  const [revealState, revealAction, revealPending] = useActionState(revealWeeklyRecall, initial);
+  const pending = answerPending || revealPending;
+  const outcome = answerState.revealed ? answerState : revealState.revealed ? revealState : null;
 
   if (outcome?.revealed) {
-    const tone =
-      outcome.result === "remembered"
-        ? "Here’s what you did — and you remembered it."
-        : outcome.result === "recognized"
-          ? "Here’s what you did — recognized from the hint."
-          : "Here’s what you did.";
+    const line =
+      outcome.result === "recognized"
+        ? "That was the one."
+        : outcome.correct === false
+          ? "It was this one."
+          : "Here’s the one from that day.";
     return (
       <section className="rounded-[var(--radius-card)] bg-slate px-5 py-6 text-warm-cream shadow-[var(--shadow-soft)]">
-        <p className="text-xs uppercase tracking-[0.16em] text-sage">Your week in moments</p>
-        <h2 className="mt-3 font-display text-3xl leading-tight">{tone}</h2>
-        <p className="mt-5 text-sm text-warm-cream/70">{formatMedium(outcome.revealed.date)}</p>
-        <p className="mt-2 font-display text-2xl">{outcome.revealed.title}</p>
-        <p className="mt-3 text-sm leading-6 text-warm-cream/85">{outcome.revealed.prompt}</p>
-        {outcome.revealed.note ? (
-          <p className="mt-4 whitespace-pre-line rounded-[var(--radius-control)] bg-white/10 px-3 py-2 text-sm leading-6">
-            {outcome.revealed.note}
-          </p>
+        <p className="text-xs uppercase tracking-[0.16em] text-sage">Sunday recall</p>
+        <h2 className="mt-3 font-display text-[1.75rem] font-semibold leading-tight">{line}</h2>
+        <p className="mt-5 text-[0.9375rem] text-warm-cream/70">{formatMedium(outcome.revealed.date)}</p>
+        <p className="mt-1 font-display text-[1.5rem] leading-snug">{outcome.revealed.title}</p>
+        {outcome.revealed.imageUrl ? (
+          <img
+            src={outcome.revealed.imageUrl}
+            alt=""
+            className="mx-auto mt-4 block max-h-72 w-auto max-w-full rounded-xl"
+          />
         ) : null}
+        {outcome.revealed.note ? (
+          <p className="mt-4 whitespace-pre-line text-[1rem] leading-7 text-warm-cream/90">{outcome.revealed.note}</p>
+        ) : null}
+        <p className="mt-4 text-[1rem] leading-7 text-warm-cream/85">{outcome.revealed.prompt}</p>
       </section>
     );
   }
 
   return (
     <section className="rounded-[var(--radius-card)] bg-slate px-5 py-6 text-warm-cream shadow-[var(--shadow-soft)]">
-      <p className="text-xs uppercase tracking-[0.16em] text-sage">Your week in moments</p>
-      <h2 className="mt-3 font-display text-3xl leading-tight">{review.question}</h2>
-      <p className="mt-3 text-sm leading-6 text-warm-cream/75">
-        Take a moment to remember before you look for a clue.
-      </p>
+      <p className="text-xs uppercase tracking-[0.16em] text-sage">Sunday recall</p>
+      <h2 className="mt-3 font-display text-[1.75rem] font-semibold leading-tight">{review.question}</h2>
 
-      {mode === "free" ? (
-        <form action={freeAction} className="mt-5 space-y-3">
+      {review.choices.length > 0 ? (
+        <form action={answerAction} className={review.kind === "photo" ? "mt-5 grid grid-cols-2 gap-3" : "mt-5 flex flex-col gap-3"}>
           <input type="hidden" name="reviewId" value={review.id} />
-          <label className="block space-y-2">
-            <span className="sr-only">What you remember</span>
-            <textarea
-              name="response"
-              rows={3}
-              placeholder="Write what you remember…"
-              className="w-full rounded-[var(--radius-control)] border border-white/15 bg-white/10 px-3 py-2 text-sm leading-6 text-warm-cream outline-none placeholder:text-warm-cream/45 focus:border-sage"
-            />
-          </label>
-          <Button type="submit" disabled={freePending} className="w-full sm:w-auto">
-            {freePending ? "Saving…" : "I remembered"}
-          </Button>
-        </form>
-      ) : (
-        <form action={hintAction} className="mt-5 space-y-3">
-          <input type="hidden" name="reviewId" value={review.id} />
-          <div className="grid gap-2">
-            {hints.map((option) => (
+          {review.choices.map((choice, index) =>
+            review.kind === "photo" && choice.imageUrl ? (
               <button
-                key={option.id}
+                key={choice.id}
                 type="submit"
-                name="optionId"
-                value={option.id}
-                disabled={hintPending}
-                className="rounded-[var(--radius-control)] border border-white/15 bg-white/10 px-4 py-3 text-left text-sm transition-colors hover:bg-white/15 disabled:opacity-60"
+                name="choiceId"
+                value={choice.id}
+                disabled={pending}
+                aria-label={`Photo ${index + 1}`}
+                className="overflow-hidden rounded-xl bg-white/10 p-2 outline-none focus-visible:ring-2 focus-visible:ring-sage disabled:opacity-60"
               >
-                {option.title}
+                <img src={choice.imageUrl} alt="" className="mx-auto block max-h-40 w-full object-contain" />
               </button>
-            ))}
-          </div>
+            ) : (
+              <button
+                key={choice.id}
+                type="submit"
+                name="choiceId"
+                value={choice.id}
+                disabled={pending}
+                className="min-h-12 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-left text-[1rem] leading-6 outline-none focus-visible:ring-2 focus-visible:ring-sage disabled:opacity-60"
+              >
+                {choice.label}
+              </button>
+            ),
+          )}
         </form>
-      )}
+      ) : null}
 
-      <div className="mt-5 flex flex-wrap gap-3 text-sm">
-        {mode === "free" ? (
-          <button
-            type="button"
-            className="underline-offset-4 hover:underline"
-            onClick={() => setMode("hint")}
-          >
-            I would like a hint
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="underline-offset-4 hover:underline"
-            onClick={() => setMode("free")}
-          >
-            Back to free recall
-          </button>
-        )}
-        <form action={revealAction}>
-          <input type="hidden" name="reviewId" value={review.id} />
-          <button type="submit" disabled={revealPending} className="underline-offset-4 hover:underline">
-            Reveal the memory
-          </button>
-        </form>
-        <form action={snoozeRecall}>
-          <input type="hidden" name="reviewId" value={review.id} />
-          <button type="submit" className="underline-offset-4 hover:underline">
-            Skip for now
-          </button>
-        </form>
-      </div>
+      <form action={revealAction} className="mt-6">
+        <input type="hidden" name="reviewId" value={review.id} />
+        <button
+          type="submit"
+          disabled={pending}
+          className="text-[1rem] text-warm-cream underline-offset-4 hover:underline disabled:opacity-60"
+        >
+          Show me
+        </button>
+      </form>
+      <Link href="/memories" className="mt-3 block text-[0.9375rem] text-warm-cream/70 underline-offset-4 hover:underline">
+        Not now
+      </Link>
 
-      {freeState.error || hintState.error || revealState.error ? (
-        <p className="mt-3 text-sm text-[#f0c7c7]">
-          {freeState.error || hintState.error || revealState.error}
+      {answerState.error || revealState.error ? (
+        <p className="mt-3 text-[0.9375rem] text-[#f0c7c7]" role="alert">
+          {answerState.error || revealState.error}
         </p>
       ) : null}
     </section>

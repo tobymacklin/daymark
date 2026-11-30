@@ -1,4 +1,4 @@
-import { dayOfMonth, diffDays, monthName, weekdayName, type LocalDate } from "@/lib/dates";
+import { addDays, dayOfMonth, diffDays, monthName, startOfWeek, weekdayIndex, weekdayName, type LocalDate } from "@/lib/dates";
 
 /**
  * Recall scheduling.
@@ -8,6 +8,31 @@ import { dayOfMonth, diffDays, monthName, weekdayName, type LocalDate } from "@/
  * enjoyable. It is not a memory-training programme and makes no claim to
  * improve memory.
  */
+
+/** The Sunday a recall belongs to. Monday through Saturday keep the Sunday just past. */
+export function recallSunday(today: LocalDate): LocalDate {
+  return addDays(today, -weekdayIndex(today));
+}
+
+/**
+ * The week before that Sunday, and the week ending on it.
+ * A new journal with nothing in the earlier week uses the week it does have.
+ */
+export function recallWeeks(sunday: LocalDate): {
+  previous: { start: LocalDate; end: LocalDate };
+  current: { start: LocalDate; end: LocalDate };
+} {
+  const currentStart = startOfWeek(sunday);
+  const previousStart = addDays(currentStart, -7);
+  return {
+    previous: { start: previousStart, end: addDays(previousStart, 6) },
+    current: { start: currentStart, end: sunday },
+  };
+}
+
+export function recallWhen(date: LocalDate): string {
+  return `${weekdayName(date)}, ${monthName(date)} ${dayOfMonth(date)}`;
+}
 
 export const RECALL_INTERVALS = [7, 30, 90, 180, 365] as const;
 export const FIRST_INTERVAL_DAYS = RECALL_INTERVALS[0];

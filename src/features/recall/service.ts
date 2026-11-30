@@ -1,10 +1,13 @@
 import { addDays, type LocalDate } from "@/lib/dates";
 import type { Db, Queryable } from "@/lib/database/types";
-import { askLabel, noteHasLabel } from "@/features/daily/memory-prompts";
+import { parseMemoryNote } from "@/features/daily/memory-prompts";
+import { listJournalMemories, type Memory } from "@/features/memories/service";
 import {
   FIRST_INTERVAL_DAYS,
   nextIntervalDays,
-  recallQuestion,
+  recallSunday,
+  recallWeeks,
+  recallWhen,
   SNOOZE_DAYS,
   type RecallResult,
 } from "./scheduling";
@@ -16,11 +19,21 @@ import {
  * "What did you do last Monday?" has exactly one answer for them.
  */
 
+export type RecallKind = "photo" | "detail" | "title" | "solo";
+
+export type RecallChoice = {
+  id: string;
+  label: string;
+  imageUrl: string | null;
+};
+
 export type DueReview = {
   id: string;
   memoryId: string;
   memoryDate: LocalDate;
   question: string;
+  kind: RecallKind;
+  choices: RecallChoice[];
 };
 
 export type RevealedMemory = {
@@ -29,6 +42,7 @@ export type RevealedMemory = {
   prompt: string;
   note: string | null;
   date: LocalDate;
+  imageUrl: string | null;
 };
 
 export type HintOption = { id: string; title: string };
@@ -45,37 +59,209 @@ export async function scheduleFirstReview(
   );
 }
 
-/** The oldest review that is due, if any. */
-export async function getDueReview(db: Db, userId: string, today: LocalDate): Promise<DueReview | null> {
-  const [row] = await db.query<{ id: string; memory_id: string; memory_date: string; note: string | null; slug: string | null }>(
-    `select r.id, m.id as memory_id, m.occurred_on::text as memory_date, m.note, e.slug
-     from memory_reviews r
-     join memory_entries m on m.id = r.memory_entry_id
-     left join user_experience_completions c
-       on c.id = m.source_id and m.source_type = 'daily_experience'
-     left join experiences e on e.id = c.experience_id
-     where r.user_id = $1 and r.completed_at is null and r.due_on <= $2::date
-     order by r.due_on, m.occurred_on
-     limit 1`,
-    [userId, today],
+function plainTitle(title: string): string {
+  return title.replace(/\.$/, "");
+}
+
+function clueText(memory: Memory): string | null {
+  const details = parseMemoryNote(memory.note);
+  if (details?.length) return details.map((detail) => detail.value).join(" · ");
+  const prose = memory.note?.trim();
+  if (!prose) return null;
+  return prose.length > 90 ? `${prose.slice(0, 87)}…` : prose;
+}
+
+function photoUrl(memory: Memory): string | null {
+  return memory.imagePath ? `/media/memory/${memory.id}` : null;
+}
+
+function inSpan(date: LocalDate, start: LocalDate, end: LocalDate): boolean {
+  return date >= start && date <= end;
+}
+
+/** Stable 0..length-1 so the same Sunday keeps the same moment. */
+function stableIndex(seed: string, length: number): number {
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i += 1) hash = Math.imul(hash ^ seed.charCodeAt(i), 16777619);
+  return (hash >>> 0) % length;
+}
+
+function memoryPrompt(memory: Memory): string {
+  return memory.source.type === "daily_experience" ? memory.source.prompt : memory.source.description;
+}
+
+function toRevealed(memory: Memory): RevealedMemory {
+  return {
+    memoryId: memory.id,
+    title: plainTitle(memory.title),
+    prompt: memoryPrompt(memory),
+    note: memory.note,
+    date: memory.date,
+    imageUrl: photoUrl(memory),
+  };
+}
+
+function buildChoices(target: Memory, memories: Memory[], seed: string): { kind: RecallKind; choices: RecallChoice[] } {
+  const others = memories.filter((memory) => memory.id !== target.id && memory.date !== target.date);
+  const take = (items: Memory[], labelFor: (memory: Memory) => string, withPhoto: boolean) => {
+    const ranked = [...items].sort((a, b) => stableIndex(`${seed}:${a.id}`, 1_000_003) - stableIndex(`${seed}:${b.id}`, 1_000_003));
+    const picked = [target, ...ranked.slice(0, 3)];
+    const choices = picked
+      .map((memory) => ({
+        id: memory.id,
+        label: labelFor(memory),
+        imageUrl: withPhoto ? photoUrl(memory) : null,
+      }))
+      .sort((a, b) => stableIndex(`${seed}:order:${a.id}`, 1_000_003) - stableIndex(`${seed}:order:${b.id}`, 1_000_003));
+    return choices;
+  };
+
+  if (target.imagePath) {
+    const photos = others.filter((memory) => memory.imagePath);
+    if (photos.length > 0) return { kind: "photo", choices: take(photos, () => "A photo from your journal", true) };
+  }
+
+  const targetClue = clueText(target);
+  if (targetClue) {
+    const details = others.filter((memory) => {
+      const clue = clueText(memory);
+      return clue !== null && clue !== targetClue;
+    });
+    if (details.length > 0) return { kind: "detail", choices: take(details, (memory) => clueText(memory) ?? plainTitle(memory.title), false) };
+  }
+
+  if (others.length > 0) return { kind: "title", choices: take(others, (memory) => plainTitle(memory.title), false) };
+  return { kind: "solo", choices: [] };
+}
+
+type WeeklyRow = { id: string; memory_id: string; completed_at: Date | null };
+
+async function weeklyRow(q: Queryable, userId: string, sunday: LocalDate): Promise<WeeklyRow | null> {
+  const [row] = await q.query<WeeklyRow>(
+    `select id, memory_entry_id as memory_id, completed_at
+     from memory_reviews
+     where user_id = $1 and period_on = $2::date`,
+    [userId, sunday],
   );
-  if (!row) return null;
-  const focus = row.slug ? askLabel(row.slug) : null;
+  return row ?? null;
+}
+
+async function ensureWeeklyRow(db: Db, userId: string, sunday: LocalDate, memoryId: string): Promise<WeeklyRow | null> {
+  const existing = await weeklyRow(db, userId, sunday);
+  if (existing) return existing;
+
+  try {
+    const [pending] = await db.query<{ id: string }>(
+      `select id from memory_reviews
+       where user_id = $1 and memory_entry_id = $2 and completed_at is null`,
+      [userId, memoryId],
+    );
+    if (pending) {
+      await db.query(
+        `update memory_reviews
+         set due_on = $3::date, period_on = $3::date, interval_days = 7
+         where id = $1 and user_id = $2 and completed_at is null`,
+        [pending.id, userId, sunday],
+      );
+    } else {
+      await db.query(
+        `insert into memory_reviews (user_id, memory_entry_id, interval_days, due_on, period_on)
+         values ($1, $2, 7, $3::date, $3::date)`,
+        [userId, memoryId, sunday],
+      );
+    }
+  } catch (error) {
+    const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
+    if (code !== "23505") throw error;
+  }
+  return weeklyRow(db, userId, sunday);
+}
+
+/**
+ * The Sunday recall. It is one moment from the week before that Sunday, or from
+ * the only week a new journal has. It stays until answered. The next Sunday
+ * replaces an unanswered one.
+ */
+export async function getDueReview(db: Db, userId: string, today: LocalDate): Promise<DueReview | null> {
+  const sunday = recallSunday(today);
+  const memories = await listJournalMemories(db, userId);
+  const byId = new Map(memories.map((memory) => [memory.id, memory]));
+  let row = await weeklyRow(db, userId, sunday);
+
+  if (!row) {
+    const weeks = recallWeeks(sunday);
+    const previous = memories.filter((memory) => inSpan(memory.date, weeks.previous.start, weeks.previous.end));
+    const pool = previous.length > 0 ? previous : memories.filter((memory) => inSpan(memory.date, weeks.current.start, weeks.current.end));
+    if (pool.length === 0) return null;
+    const chosen = pool[stableIndex(`${userId}:${sunday}`, pool.length)];
+    row = await ensureWeeklyRow(db, userId, sunday, chosen.id);
+  }
+
+  if (!row || row.completed_at) return null;
+  const target = byId.get(row.memory_id);
+  if (!target) return null;
+  const { kind, choices } = buildChoices(target, memories, `${userId}:${sunday}`);
   return {
     id: row.id,
-    memoryId: row.memory_id,
-    memoryDate: row.memory_date,
-    question: recallQuestion(row.memory_date, today, focus && noteHasLabel(row.note, focus) ? focus : null),
+    memoryId: target.id,
+    memoryDate: target.date,
+    question: kind === "photo" || kind === "detail" || kind === "title" || kind === "solo"
+      ? (kind === "photo"
+          ? `Which photo is from ${recallWhen(target.date)}?`
+          : kind === "detail"
+            ? `Which of these is from ${recallWhen(target.date)}?`
+            : kind === "title"
+              ? `Which of these did you keep on ${recallWhen(target.date)}?`
+              : `A moment from ${recallWhen(target.date)} is ready when you are.`)
+      : `A moment from ${recallWhen(target.date)} is ready when you are.`,
+    kind,
+    choices,
   };
 }
 
 export async function countDueReviews(db: Db, userId: string, today: LocalDate): Promise<number> {
-  const [row] = await db.query<{ count: number }>(
-    `select count(*)::int as count from memory_reviews
-     where user_id = $1 and completed_at is null and due_on <= $2::date`,
-    [userId, today],
+  return (await getDueReview(db, userId, today)) ? 1 : 0;
+}
+
+async function finishWeekly(
+  db: Db,
+  userId: string,
+  reviewId: string,
+  sunday: LocalDate,
+  result: RecallResult,
+): Promise<RevealedMemory | null> {
+  const [closed] = await db.query<{ memory_id: string }>(
+    `update memory_reviews
+     set completed_at = now(), result = $4
+     where id = $1 and user_id = $2 and period_on = $3::date and completed_at is null
+     returning memory_entry_id as memory_id`,
+    [reviewId, userId, sunday, result],
   );
-  return row.count;
+  if (!closed) return null;
+  const memories = await listJournalMemories(db, userId);
+  const memory = memories.find((item) => item.id === closed.memory_id);
+  return memory ? toRevealed(memory) : null;
+}
+
+export async function answerWeeklyRecall(
+  db: Db,
+  input: { userId: string; reviewId: string; choiceId: string; today: LocalDate },
+): Promise<{ memory: RevealedMemory; result: RecallResult; correct: boolean } | null> {
+  const due = await getDueReview(db, input.userId, input.today);
+  if (!due || due.id !== input.reviewId) return null;
+  if (due.kind === "solo" || !due.choices.some((choice) => choice.id === input.choiceId)) return null;
+  const correct = input.choiceId === due.memoryId;
+  const memory = await finishWeekly(db, input.userId, input.reviewId, recallSunday(input.today), correct ? "recognized" : "revealed");
+  return memory ? { memory, result: correct ? "recognized" : "revealed", correct } : null;
+}
+
+export async function revealWeeklyRecall(
+  db: Db,
+  input: { userId: string; reviewId: string; today: LocalDate },
+): Promise<RevealedMemory | null> {
+  const due = await getDueReview(db, input.userId, input.today);
+  if (!due || due.id !== input.reviewId) return null;
+  return finishWeekly(db, input.userId, input.reviewId, recallSunday(input.today), "revealed");
 }
 
 type ReviewTarget = RevealedMemory & { experienceId: string };
@@ -87,6 +273,7 @@ function toMemory(target: ReviewTarget): RevealedMemory {
     prompt: target.prompt,
     note: target.note,
     date: target.date,
+    imageUrl: null,
   };
 }
 
@@ -116,6 +303,7 @@ async function getReviewTarget(q: Queryable, userId: string, reviewId: string): 
     prompt: row.prompt,
     note: row.note,
     date: row.date,
+    imageUrl: null,
     experienceId: row.experience_id,
   };
 }

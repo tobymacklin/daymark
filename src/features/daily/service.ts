@@ -1,7 +1,6 @@
 import { addDays, dailyNumber, localDateInTimezone, type LocalDate } from "@/lib/dates";
 import type { Db, Queryable } from "@/lib/database/types";
 import { awardXp } from "@/features/progression/service";
-import { scheduleFirstReview } from "@/features/recall/service";
 
 /** XP for the day's experience. The accessible alternative earns exactly the same. */
 export const DAILY_XP = 20;
@@ -209,7 +208,8 @@ export type CompletionOutcome = {
 
 /**
  * Records a completion for `date` and everything that follows from it, in one
- * transaction: the memory entry, the XP and the first recall review. A second
+ * transaction: the memory entry and the XP. Sunday recall is chosen later from
+ * the journal, not scheduled on the day it is kept. A second
  * call for the same user and date changes nothing.
  *
  * Callers are responsible for `date` being a day the user may complete and for
@@ -255,8 +255,6 @@ export async function recordCompletion(
       sourceId: inserted.id,
       idempotencyKey: `daily:${input.date}`,
     });
-
-    await scheduleFirstReview(tx, { userId: input.userId, memoryId: memory.id, occurredOn: input.date });
 
     return { created: true, completionId: inserted.id, memoryId: memory.id, xpAwarded };
   });

@@ -6,8 +6,10 @@ import { getDb } from "@/lib/database";
 import { localDateInTimezone } from "@/lib/dates";
 import {
   answerHint,
+  answerWeeklyRecall as answerWeekly,
   completeReview,
   peekReview,
+  revealWeeklyRecall as revealWeekly,
   snoozeReview,
   type RevealedMemory,
 } from "@/features/recall/service";
@@ -93,6 +95,43 @@ export async function peekRecallMemory(formData: FormData): Promise<RevealedMemo
   const reviewId = String(formData.get("reviewId") ?? "");
   if (!reviewId) return null;
   return peekReview(await getDb(), user.id, reviewId);
+}
+
+export async function answerWeeklyRecall(
+  _prev: RecallState,
+  formData: FormData,
+): Promise<RecallState> {
+  const user = await requireUser();
+  const reviewId = String(formData.get("reviewId") ?? "");
+  const choiceId = String(formData.get("choiceId") ?? "");
+  if (!reviewId || !choiceId) return { error: "Choose one of the moments." };
+
+  const today = localDateInTimezone(new Date(), user.timezone);
+  const outcome = await answerWeekly(await getDb(), { userId: user.id, reviewId, choiceId, today });
+  if (!outcome) return { error: "That recall is no longer available." };
+
+  revalidatePath("/memories");
+  revalidatePath("/memories/recall");
+  revalidatePath("/today");
+  return { revealed: outcome.memory, result: outcome.result, correct: outcome.correct };
+}
+
+export async function revealWeeklyRecall(
+  _prev: RecallState,
+  formData: FormData,
+): Promise<RecallState> {
+  const user = await requireUser();
+  const reviewId = String(formData.get("reviewId") ?? "");
+  if (!reviewId) return { error: "Nothing to recall right now." };
+
+  const today = localDateInTimezone(new Date(), user.timezone);
+  const revealed = await revealWeekly(await getDb(), { userId: user.id, reviewId, today });
+  if (!revealed) return { error: "That recall is no longer available." };
+
+  revalidatePath("/memories");
+  revalidatePath("/memories/recall");
+  revalidatePath("/today");
+  return { revealed, result: "revealed" };
 }
 
 export async function snoozeRecall(formData: FormData): Promise<void> {
