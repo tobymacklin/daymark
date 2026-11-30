@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { parseMemoryNote } from "@/features/daily/memory-prompts";
 
 const WIDTH = 1080;
 const INK = "#202b25";
@@ -28,6 +29,8 @@ export function ShareCard({
   line,
   dateLabel,
   artworkSrc,
+  photoSrc,
+  note,
   fileName,
 }: ShareCardProps) {
   const [pending, setPending] = useState(false);
@@ -38,7 +41,7 @@ export function ShareCard({
     setError(null);
     try {
       const canvas = document.createElement("canvas");
-      await drawCard(canvas, { kicker, title, line, dateLabel, artworkSrc });
+      await drawCard(canvas, { kicker, title, line, dateLabel, artworkSrc, photoSrc, note });
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
       if (!blob) {
         setError("The card could not be prepared.");
@@ -97,33 +100,37 @@ async function drawCard(canvas: HTMLCanvasElement, card: CardDraw) {
   await document.fonts.load(`700 48px ${display}`);
   await document.fonts.load(`600 72px ${display}`);
   await document.fonts.load(`500 36px ${body}`);
+  await document.fonts.load(`600 28px ${body}`);
+  await document.fonts.load(`500 40px ${body}`);
   await document.fonts.ready;
 
   const measure = document.createElement("canvas").getContext("2d");
   if (!measure) throw new Error("No canvas.");
+  const textWidth = WIDTH - 160;
   measure.font = `600 72px ${display}`;
-  const titleLines = wrap(measure, card.title.replace(/\.$/, ""), WIDTH - 160).slice(0, 4);
+  const titleLines = wrap(measure, card.title.replace(/\.$/, ""), textWidth).slice(0, 4);
   measure.font = `500 36px ${body}`;
-  const metaLines = wrap(measure, card.line, WIDTH - 160).slice(0, 2);
-  const noteText = card.note?.replace(/\s+/g, " ").trim() ?? "";
-  measure.font = `500 36px ${body}`;
-  const noteLines = noteText ? wrap(measure, noteText, WIDTH - 160).slice(0, 4) : [];
+  const metaLines = wrap(measure, card.line, textWidth).slice(0, 2);
+  measure.font = `500 40px ${body}`;
+  const details = detailRows(measure, card.note, textWidth);
+  const prose = details ? [] : proseLines(measure, card.note, textWidth);
   measure.font = `600 36px ${display}`;
-  const taglines = wrap(measure, TAGLINE, WIDTH - 160);
+  const taglines = wrap(measure, TAGLINE, textWidth);
 
   const [mark, art, photo] = await Promise.all([
     loadOptional("/brand/mark.png"),
     card.artworkSrc ? loadOptional(card.artworkSrc) : Promise.resolve(null),
     card.photoSrc ? loadOptional(card.photoSrc) : Promise.resolve(null),
   ]);
+  const photoBox = photo ? fittedPhoto(photo, textWidth, 780) : null;
 
   let height = 220;
   if (art) height += 420;
   height += titleLines.length * 88 + 24;
   height += metaLines.length * 52;
   if (card.dateLabel) height += 56;
-  if (photo) height += 500;
-  if (noteLines.length > 0) height += 28 + noteLines.length * 52;
+  height += detailsHeight(details) + proseHeight(prose);
+  if (photoBox) height += 36 + photoBox.height;
   height += 72 + taglines.length * 48 + 56;
 
   canvas.width = WIDTH;
@@ -175,20 +182,36 @@ async function drawCard(canvas: HTMLCanvasElement, card: CardDraw) {
     y += 56;
   }
 
-  if (photo) {
+  if (details) {
+    y += 12;
+    for (const detail of details) {
+      ctx.fillStyle = SOFT;
+      ctx.font = `600 28px ${body}`;
+      ctx.fillText(detail.label, 80, y);
+      y += 40;
+      ctx.fillStyle = INK;
+      ctx.font = `500 40px ${body}`;
+      for (const valueLine of detail.lines) {
+        ctx.fillText(valueLine, 80, y);
+        y += 52;
+      }
+      y += 16;
+    }
+  } else if (prose.length > 0) {
     y += 20;
-    cover(ctx, photo, 80, y, WIDTH - 160, 440, 32);
-    y += 460;
-  }
-
-  if (noteLines.length > 0) {
-    y += 28;
     ctx.fillStyle = INK;
-    ctx.font = `500 36px ${body}`;
-    for (const noteLine of noteLines) {
-      ctx.fillText(noteLine, 80, y);
+    ctx.font = `500 40px ${body}`;
+    for (const proseLine of prose) {
+      ctx.fillText(proseLine, 80, y);
       y += 52;
     }
+  }
+
+  if (photo && photoBox) {
+    y += 24;
+    const x = 80 + (textWidth - photoBox.width) / 2;
+    roundImage(ctx, photo, x, y, photoBox.width, photoBox.height, 32);
+    y += photoBox.height;
   }
 
   y = Math.max(y + 48, height - (36 + taglines.length * 48 + 48));
@@ -244,23 +267,34 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): st
   return lines.length > 0 ? lines : [""];
 }
 
-function cover(
-  ctx: CanvasRenderingContext2D,
-  image: HTMLImageElement,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radius: number,
-) {
-  const scale = Math.max(width / image.width, height / image.height);
-  const sw = width / scale;
-  const sh = height / scale;
-  ctx.save();
-  roundPath(ctx, x, y, width, height, radius);
-  ctx.clip();
-  ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, x, y, width, height);
-  ctx.restore();
+type DetailRow = { label: string; lines: string[] };
+
+function detailRows(ctx: CanvasRenderingContext2D, note: string | null | undefined, maxWidth: number): DetailRow[] | null {
+  const parsed = parseMemoryNote(note ?? null);
+  if (!parsed) return null;
+  return parsed.slice(0, 8).map((detail) => ({
+    label: detail.label,
+    lines: wrap(ctx, detail.value, maxWidth).slice(0, 3),
+  }));
+}
+
+function proseLines(ctx: CanvasRenderingContext2D, note: string | null | undefined, maxWidth: number): string[] {
+  const text = note?.replace(/\s+/g, " ").trim() ?? "";
+  return text ? wrap(ctx, text, maxWidth).slice(0, 4) : [];
+}
+
+function detailsHeight(details: DetailRow[] | null): number {
+  if (!details || details.length === 0) return 0;
+  return 12 + details.reduce((sum, detail) => sum + 40 + detail.lines.length * 52 + 16, 0);
+}
+
+function proseHeight(lines: string[]): number {
+  return lines.length > 0 ? 20 + lines.length * 52 : 0;
+}
+
+function fittedPhoto(image: HTMLImageElement, maxWidth: number, maxHeight: number): { width: number; height: number } {
+  const scale = Math.min(maxWidth / image.width, maxHeight / image.height);
+  return { width: Math.round(image.width * scale), height: Math.round(image.height * scale) };
 }
 
 function roundImage(
