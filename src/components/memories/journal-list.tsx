@@ -79,23 +79,24 @@ function WeekSection({ week, initiallyOpen }: { week: WeekGroup; initiallyOpen: 
         const next = event.currentTarget.open;
         setOpen((current) => (current === next ? current : next));
       }}
+      className="overflow-hidden rounded-2xl border border-forest-ink/15"
     >
-      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 bg-white px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action-green [&::-webkit-details-marker]:hidden">
+        <svg
+          viewBox="0 0 24 24"
+          className={`h-6 w-6 shrink-0 text-forest-ink transition-transform ${open ? "rotate-90" : ""}`}
+          aria-hidden
+        >
+          <path d="M9 6.5 15.5 12 9 17.5" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
         <span>
           <span className="block font-display text-[1.2rem] font-semibold leading-tight">{weekRangeLabel(week.start)}</span>
           <span className="text-[0.9375rem] text-ink-soft">
             {count} {count === 1 ? "memory" : "memories"}
           </span>
         </span>
-        <svg
-          viewBox="0 0 24 24"
-          className={`h-5 w-5 shrink-0 text-ink-soft transition-transform ${open ? "rotate-180" : ""}`}
-          aria-hidden
-        >
-          <path d="M6 9.5 12 15.5 18 9.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
       </summary>
-      <div className="mt-4 space-y-6">
+      <div className="space-y-6 border-t border-forest-ink/10 px-3 py-4">
         {week.days.map((group) => (
           <DayGroupView key={group.date} group={group} />
         ))}
