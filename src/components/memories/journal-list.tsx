@@ -9,19 +9,49 @@ import type { Memory } from "@/features/memories/service";
 import { MemoryNote } from "@/components/memories/memory-note";
 import { NOTE_MAX_LENGTH } from "@/features/memories/service";
 import { hobbyName } from "@/lib/artwork";
-import { dayOfMonth, monthName, weekdayName, type LocalDate } from "@/lib/dates";
+import { addDays, dayOfMonth, monthName, weekdayIndex, weekdayName, type LocalDate } from "@/lib/dates";
 
 const initial: MemoryEditState = {};
 
-export function JournalList({ memories }: { memories: Memory[] }) {
-  const groups: Array<{ date: LocalDate; items: Memory[] }> = [];
-  for (const memory of memories) {
-    const last = groups[groups.length - 1];
-    if (last?.date === memory.date) last.items.push(memory);
-    else groups.push({ date: memory.date, items: [memory] });
-  }
+type DayGroup = { date: LocalDate; items: Memory[] };
+type WeekGroup = { start: LocalDate; days: DayGroup[] };
 
-  if (groups.length === 0) {
+/** Monday of the week that contains `date`. Sunday belongs to the week before it. */
+function mondayOf(date: LocalDate): LocalDate {
+  const index = weekdayIndex(date);
+  const mondayOffset = index === 0 ? -6 : 1 - index;
+  return addDays(date, mondayOffset);
+}
+
+function weekRangeLabel(start: LocalDate): string {
+  const end = addDays(start, 6);
+  const sameMonth = start.slice(0, 7) === end.slice(0, 7);
+  const sameYear = start.slice(0, 4) === end.slice(0, 4);
+  if (sameMonth) return `${monthName(start)} ${dayOfMonth(start)}–${dayOfMonth(end)}`;
+  if (sameYear) return `${monthName(start)} ${dayOfMonth(start)} – ${monthName(end)} ${dayOfMonth(end)}`;
+  return `${monthName(start)} ${dayOfMonth(start)}, ${start.slice(0, 4)} – ${monthName(end)} ${dayOfMonth(end)}, ${end.slice(0, 4)}`;
+}
+
+function groupByWeek(memories: Memory[]): WeekGroup[] {
+  const weeks: WeekGroup[] = [];
+  for (const memory of memories) {
+    const start = mondayOf(memory.date);
+    let week = weeks[weeks.length - 1];
+    if (!week || week.start !== start) {
+      week = { start, days: [] };
+      weeks.push(week);
+    }
+    const day = week.days[week.days.length - 1];
+    if (day?.date === memory.date) day.items.push(memory);
+    else week.days.push({ date: memory.date, items: [memory] });
+  }
+  return weeks;
+}
+
+export function JournalList({ memories }: { memories: Memory[] }) {
+  const weeks = groupByWeek(memories);
+
+  if (weeks.length === 0) {
     return (
       <p className="mt-4 text-[1.0625rem] leading-7 text-ink-soft">
         Your journal starts when you keep today’s experience or complete an achievement. Anything you write here stays private.
@@ -30,35 +60,75 @@ export function JournalList({ memories }: { memories: Memory[] }) {
   }
 
   return (
-    <div className="mt-5 space-y-6">
-      {groups.map((group) => {
-        const moments = group.items.filter((item) => item.source.type === "daily_experience");
-        const records = group.items.filter((item) => item.source.type === "achievement");
-        return (
-          <section key={group.date}>
-        <h2 className="flex items-center gap-3 border-b border-forest-ink/10 pb-2">
-          <span className="font-display text-[2.25rem] font-semibold leading-none text-forest-ink">
-            {dayOfMonth(group.date)}
-          </span>
-          <span>
-            <span className="block text-[1.25rem] font-semibold leading-tight text-forest-ink">
-              {weekdayName(group.date)}
-            </span>
-            <span className="block text-[1rem] leading-tight text-ink-soft">{monthName(group.date)}</span>
-          </span>
-        </h2>
-            <div className="mt-3 space-y-3">
-              {moments.map((memory) => (
-                <Moment key={memory.id} memory={memory} />
-              ))}
-              {records.map((memory) => (
-                <Record key={memory.id} memory={memory} />
-              ))}
-            </div>
-          </section>
-        );
-      })}
+    <div className="mt-5 space-y-3">
+      {weeks.map((week, index) => (
+        <WeekSection key={week.start} week={week} initiallyOpen={index === 0} />
+      ))}
     </div>
+  );
+}
+
+function WeekSection({ week, initiallyOpen }: { week: WeekGroup; initiallyOpen: boolean }) {
+  const [open, setOpen] = useState(initiallyOpen);
+  const count = week.days.reduce((sum, day) => sum + day.items.length, 0);
+
+  return (
+    <details
+      open={open}
+      onToggle={(event) => {
+        const next = event.currentTarget.open;
+        setOpen((current) => (current === next ? current : next));
+      }}
+    >
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="block font-display text-[1.2rem] font-semibold leading-tight">{weekRangeLabel(week.start)}</span>
+          <span className="text-[0.9375rem] text-ink-soft">
+            {count} {count === 1 ? "memory" : "memories"}
+          </span>
+        </span>
+        <svg
+          viewBox="0 0 24 24"
+          className={`h-5 w-5 shrink-0 text-ink-soft transition-transform ${open ? "rotate-180" : ""}`}
+          aria-hidden
+        >
+          <path d="M6 9.5 12 15.5 18 9.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </summary>
+      <div className="mt-4 space-y-6">
+        {week.days.map((group) => (
+          <DayGroupView key={group.date} group={group} />
+        ))}
+      </div>
+    </details>
+  );
+}
+
+function DayGroupView({ group }: { group: DayGroup }) {
+  const moments = group.items.filter((item) => item.source.type === "daily_experience");
+  const records = group.items.filter((item) => item.source.type === "achievement");
+  return (
+    <section>
+      <h2 className="flex items-center gap-3 border-b border-forest-ink/10 pb-2">
+        <span className="font-display text-[2.25rem] font-semibold leading-none text-forest-ink">
+          {dayOfMonth(group.date)}
+        </span>
+        <span>
+          <span className="block text-[1.25rem] font-semibold leading-tight text-forest-ink">
+            {weekdayName(group.date)}
+          </span>
+          <span className="block text-[1rem] leading-tight text-ink-soft">{monthName(group.date)}</span>
+        </span>
+      </h2>
+      <div className="mt-3 space-y-3">
+        {moments.map((memory) => (
+          <Moment key={memory.id} memory={memory} />
+        ))}
+        {records.map((memory) => (
+          <Record key={memory.id} memory={memory} />
+        ))}
+      </div>
+    </section>
   );
 }
 
