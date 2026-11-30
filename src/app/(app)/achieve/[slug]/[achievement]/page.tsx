@@ -7,7 +7,7 @@ import { CompletedDetails } from "@/components/achievements/completed-details";
 import { ShareCard } from "@/components/share/share-card";
 import { UnlockForm } from "@/components/achievements/unlock-form";
 import { getCollection } from "@/features/achievements/service";
-import { getPinned, listProgress, progressGoal } from "@/features/achievements/progress";
+import { getPinned, listProgress, progressGoal, progressShareLine } from "@/features/achievements/progress";
 import { pinAchievement } from "@/app/actions/progress";
 import { getMemory } from "@/features/memories/service";
 import { requireUser } from "@/lib/authentication/current-user";
@@ -178,7 +178,8 @@ export default async function AchievementDetailPage({ params }: AchievementPageP
             <ShareCard
               kicker={label}
               title={achievement.title}
-              line={`${RARITY_LABEL[achievement.rarity]} · ${achievement.xp} XP`}
+              line={achievement.description}
+              meta={`${RARITY_LABEL[achievement.rarity]} · ${achievement.xp} XP`}
               dateLabel={
                 achievement.unlockedAt
                   ? `Completed ${formatMedium(localDateInTimezone(new Date(achievement.unlockedAt), user.timezone))}`
@@ -187,9 +188,7 @@ export default async function AchievementDetailPage({ params }: AchievementPageP
               artworkSrc={achievementArtSrc(achievement.slug)}
               photoSrc={memory?.imagePath ? `/media/memory/${memory.id}` : null}
               note={memory?.note ?? null}
-              lines={entries.map((entry) =>
-                [entry.title, entry.author, entry.genre].filter((part) => part && part.trim()).join(" · "),
-              )}
+              lines={entries.map(progressShareLine)}
               fileName={`daywyn-${achievement.slug}.png`}
             />
             {memory && !memory.imagePath ? (
@@ -209,6 +208,9 @@ export default async function AchievementDetailPage({ params }: AchievementPageP
             disabledReason={lockedReason}
             artworkSrc={achievementArtSrc(achievement.slug)}
             title={achievement.title}
+            description={achievement.description}
+            dateLabel={`Completed ${formatMedium(localDateInTimezone(new Date(), user.timezone))}`}
+            lines={entries.map(progressShareLine)}
             rarity={achievement.rarity}
             rarityLabel={RARITY_LABEL[achievement.rarity]}
             xp={achievement.xp}

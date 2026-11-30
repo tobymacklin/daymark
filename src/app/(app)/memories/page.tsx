@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MemoriesBrowser } from "@/components/memories/memories-browser";
 import { countDueReviews } from "@/features/recall/service";
+import { listProgressShareLines } from "@/features/achievements/progress";
 import { listJournalMemories, listMemoryDates } from "@/features/memories/service";
 import { requireUser } from "@/lib/authentication/current-user";
 import { getDb } from "@/lib/database";
@@ -13,11 +14,17 @@ export default async function MemoriesPage() {
   const user = await requireUser();
   const db = await getDb();
   const today = localDateInTimezone(new Date(), user.timezone);
-  const [memories, dates, dueCount] = await Promise.all([
+  const [memories, dates, dueCount, progressLines] = await Promise.all([
     listJournalMemories(db, user.id),
     listMemoryDates(db, user.id),
     countDueReviews(db, user.id, today),
+    listProgressShareLines(db, user.id),
   ]);
+  const journal = memories.map((memory) => {
+    if (memory.source.type !== "achievement") return memory;
+    const lines = progressLines[`${memory.source.collectionSlug}/${memory.source.achievementSlug}`];
+    return lines ? { ...memory, shareLines: lines } : memory;
+  });
 
   return (
     <div>
@@ -37,7 +44,7 @@ export default async function MemoriesPage() {
           Your journal starts when you keep today’s experience or complete an achievement. Anything you write here stays private.
         </p>
       ) : (
-        <MemoriesBrowser memories={memories} dates={dates} today={today} />
+        <MemoriesBrowser memories={journal} dates={dates} today={today} />
       )}
     </div>
   );

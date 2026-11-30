@@ -33,6 +33,35 @@ export const PROGRESS_GOALS: Record<string, ProgressGoal> = {
   },
 };
 
+export function progressShareLine(entry: { title: string; author: string | null; genre: string | null }): string {
+  return [entry.title, entry.author, entry.genre].filter((part) => part && part.trim()).join(" · ");
+}
+
+/** Finished list items, grouped by collection and achievement, oldest first. */
+export async function listProgressShareLines(db: Db, userId: string): Promise<Record<string, string[]>> {
+  const rows = await db.query<{
+    collection_slug: string;
+    slug: string;
+    title: string;
+    author: string | null;
+    genre: string | null;
+  }>(
+    `select c.slug as collection_slug, a.slug, l.title, l.author, l.genre
+     from achievement_log l
+     join achievements a on a.id = l.achievement_id
+     join hobby_collections c on c.id = a.collection_id
+     where l.user_id = $1
+     order by l.created_at asc`,
+    [userId],
+  );
+  const grouped: Record<string, string[]> = {};
+  for (const row of rows) {
+    const key = `${row.collection_slug}/${row.slug}`;
+    (grouped[key] ??= []).push(progressShareLine(row));
+  }
+  return grouped;
+}
+
 export function progressGoal(slug: string): ProgressGoal | null {
   return PROGRESS_GOALS[slug] ?? null;
 }

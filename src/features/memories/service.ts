@@ -19,6 +19,7 @@ export type MemorySource =
       rarity: string;
       motif: string;
       theme: string;
+      xp: number;
     };
 
 export type Memory = {
@@ -29,6 +30,8 @@ export type Memory = {
   imagePath: string | null;
   source: MemorySource;
   xp: number;
+  /** Finished list items for an achievement, when the journal should share them. */
+  shareLines?: string[];
 };
 
 type MemoryRow = {
@@ -47,6 +50,7 @@ type MemoryRow = {
   achievement_slug: string | null;
   achievement_description: string | null;
   achievement_rarity: string | null;
+  achievement_xp: number | null;
   achievement_motif: string | null;
   image_path: string | null;
 };
@@ -60,7 +64,7 @@ const MEMORY_SELECT = `
          c.completion_method,
          hc.name as collection_name, hc.slug as collection_slug, hc.theme as collection_theme,
          a.slug as achievement_slug, a.description as achievement_description,
-         a.rarity as achievement_rarity, a.badge_motif as achievement_motif
+         a.rarity as achievement_rarity, a.xp_reward::int as achievement_xp, a.badge_motif as achievement_motif
   from memory_entries m
   left join user_experience_completions c
     on m.source_type = 'daily_experience' and c.id = m.source_id
@@ -91,6 +95,7 @@ function toMemory(row: MemoryRow): Memory {
           rarity: row.achievement_rarity ?? "bronze",
           motif: row.achievement_motif ?? "",
           theme: row.collection_theme ?? "",
+          xp: row.achievement_xp ?? row.xp,
         };
   return {
     id: row.id,

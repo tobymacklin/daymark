@@ -16,6 +16,8 @@ export type ShareCardProps = {
   kicker: string;
   title: string;
   line: string;
+  /** A short fact under the goal, such as Bronze · 50 XP. */
+  meta?: string | null;
   dateLabel?: string | null;
   artworkSrc?: string | null;
   photoSrc?: string | null;
@@ -31,6 +33,7 @@ export function ShareCard({
   kicker,
   title,
   line,
+  meta,
   dateLabel,
   artworkSrc,
   photoSrc,
@@ -48,7 +51,7 @@ export function ShareCard({
     setError(null);
     try {
       const canvas = document.createElement("canvas");
-      await drawCard(canvas, { kicker, title, line, dateLabel, artworkSrc, photoSrc, note, lines });
+      await drawCard(canvas, { kicker, title, line, meta, dateLabel, artworkSrc, photoSrc, note, lines });
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
       if (!blob) {
         setError("The card could not be prepared.");
@@ -106,6 +109,7 @@ type CardDraw = {
   kicker: string;
   title: string;
   line: string;
+  meta?: string | null;
   dateLabel?: string | null;
   artworkSrc?: string | null;
   photoSrc?: string | null;
@@ -119,6 +123,7 @@ async function drawCard(canvas: HTMLCanvasElement, card: CardDraw) {
   await document.fonts.load(`700 48px ${display}`);
   await document.fonts.load(`600 72px ${display}`);
   await document.fonts.load(`500 36px ${body}`);
+  await document.fonts.load(`600 36px ${body}`);
   await document.fonts.load(`600 28px ${body}`);
   await document.fonts.load(`500 40px ${body}`);
   await document.fonts.ready;
@@ -129,7 +134,8 @@ async function drawCard(canvas: HTMLCanvasElement, card: CardDraw) {
   measure.font = `600 72px ${display}`;
   const titleLines = wrap(measure, card.title.replace(/\.$/, ""), textWidth).slice(0, 4);
   measure.font = `500 36px ${body}`;
-  const metaLines = wrap(measure, card.line, textWidth).slice(0, 2);
+  const metaLines = wrap(measure, card.line, textWidth).slice(0, 3);
+  const badge = card.meta?.trim() ? wrap(measure, card.meta.trim(), textWidth).slice(0, 1) : [];
   measure.font = `500 40px ${body}`;
   const details = detailRows(measure, card.note, textWidth);
   const prose = details ? [] : proseLines(measure, card.note, textWidth);
@@ -149,6 +155,7 @@ async function drawCard(canvas: HTMLCanvasElement, card: CardDraw) {
   if (art) height += 420;
   height += titleLines.length * 88 + 24;
   height += metaLines.length * 52;
+  height += badge.length * 52;
   if (card.dateLabel) height += 56;
   height += detailsHeight(details) + proseHeight(prose) + keptHeight(kept);
   if (photoBox) height += 36 + photoBox.height;
@@ -194,9 +201,17 @@ async function drawCard(canvas: HTMLCanvasElement, card: CardDraw) {
 
   ctx.fillStyle = SOFT;
   ctx.font = `500 36px ${body}`;
-  for (const meta of metaLines) {
-    ctx.fillText(meta, 80, y);
+  for (const metaLine of metaLines) {
+    ctx.fillText(metaLine, 80, y);
     y += 52;
+  }
+  if (badge.length > 0) {
+    ctx.fillStyle = INK;
+    ctx.font = `600 36px ${body}`;
+    ctx.fillText(badge[0], 80, y);
+    y += 52;
+    ctx.fillStyle = SOFT;
+    ctx.font = `500 36px ${body}`;
   }
   if (card.dateLabel) {
     ctx.fillText(card.dateLabel, 80, y);

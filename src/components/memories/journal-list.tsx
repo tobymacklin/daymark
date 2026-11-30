@@ -12,6 +12,7 @@ import { MemoryNote } from "@/components/memories/memory-note";
 import { parseMemoryNote } from "@/features/daily/memory-prompts";
 import { NOTE_MAX_LENGTH } from "@/features/memories/service";
 import { hobbyName } from "@/lib/artwork";
+import { RARITY_LABEL } from "@/lib/theme";
 import { addDays, dayOfMonth, formatMedium, monthName, startOfWeek, weekdayName, type LocalDate } from "@/lib/dates";
 import { detailFields } from "../../../supabase/seed/collections";
 
@@ -340,14 +341,24 @@ function MemoryShare({ memory }: { memory: Memory }) {
   const shared = {
     variant: "link" as const,
     title: memory.title.replace(/\.$/, ""),
-    dateLabel: formatMedium(memory.date),
+    dateLabel: `Completed ${formatMedium(memory.date)}`,
     photoSrc: memory.imagePath ? `/media/memory/${memory.id}` : null,
     note: memory.note,
-    fileName: `daywyn-${memory.id.slice(0, 8)}.png`,
+    lines: memory.shareLines,
   };
   if (memory.source.type === "achievement") {
     const hobby = hobbyName(memory.source.collectionSlug, memory.source.collectionName);
-    return <ShareCard {...shared} kicker={`${hobby} achievement`} line={memory.source.description} />;
+    const rarity = RARITY_LABEL[memory.source.rarity as keyof typeof RARITY_LABEL] ?? memory.source.rarity;
+    return (
+      <ShareCard
+        {...shared}
+        kicker={hobby}
+        line={memory.source.description}
+        meta={`${rarity} · ${memory.source.xp} XP`}
+        artworkSrc={`/achievements/${memory.source.achievementSlug}.png`}
+        fileName={`daywyn-${memory.source.achievementSlug}.png`}
+      />
+    );
   }
-  return <ShareCard {...shared} kicker="Moment" line={memory.source.prompt} />;
+  return <ShareCard {...shared} kicker="Moment" line={memory.source.prompt} fileName={`daywyn-${memory.id.slice(0, 8)}.png`} />;
 }

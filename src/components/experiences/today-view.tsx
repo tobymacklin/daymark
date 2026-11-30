@@ -16,7 +16,7 @@ import type { Experience } from "@/features/daily/service";
 import { promptsFor } from "@/features/daily/memory-prompts";
 import { MemoryNote } from "@/components/memories/memory-note";
 import { experienceImage } from "@/lib/artwork";
-import { addDays, weekdayIndex, weekdayName, type LocalDate } from "@/lib/dates";
+import { addDays, formatMedium, weekdayIndex, weekdayName, type LocalDate } from "@/lib/dates";
 
 type TodayViewProps = {
   dateLabel: string;
@@ -251,12 +251,13 @@ export function TodayView({
               ) : null}
               <div className="mt-4">
                 <ShareCard
-                  kicker={numberLabel}
+                  kicker="Moment"
                   title={displayTitle(active.title)}
-                  line={`Experience completed · ${minutesLabel(active)} · ${active.category}`}
+                  line={active.prompt}
+                  dateLabel={`Completed ${formatMedium(date)}`}
                   photoSrc={userPhoto}
                   note={note}
-                  fileName={`daywyn-${numberLabel.replace(/\D/g, "")}.png`}
+                  fileName={memoryId ? `daywyn-${memoryId.slice(0, 8)}.png` : `daywyn-${numberLabel.replace(/\D/g, "")}.png`}
                 />
               </div>
               {memoryId && !userPhoto ? (

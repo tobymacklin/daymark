@@ -18,6 +18,9 @@ type UnlockFormProps = {
   disabledReason?: string;
   artworkSrc: string | null;
   title: string;
+  description: string;
+  dateLabel?: string | null;
+  lines?: string[];
   rarity?: Rarity;
   rarityLabel: string;
   xp: number;
@@ -37,6 +40,9 @@ export function UnlockForm({
   disabledReason,
   artworkSrc,
   title,
+  description,
+  dateLabel,
+  lines,
   rarity,
   rarityLabel,
   xp,
@@ -108,10 +114,13 @@ export function UnlockForm({
           <ShareCard
             kicker={collectionLabel}
             title={title}
-            line={`${rarityLabel} · ${xp} XP`}
+            line={description}
+            meta={`${rarityLabel} · ${xp} XP`}
+            dateLabel={dateLabel}
             artworkSrc={artworkSrc}
             photoSrc={state.photoSaved && state.memoryId ? `/media/memory/${state.memoryId}` : null}
             note={state.note}
+            lines={lines}
             fileName="daywyn-achievement.png"
           />
         </div>
