@@ -196,12 +196,16 @@ export function TodayView({
       <p className="text-[1.0625rem] text-ink-soft">Make a little time for life.</p>
 
       <article className="mt-4 overflow-hidden rounded-2xl bg-white">
-        {photo ? (
-          <img
-            src={photo}
-            alt={userPhoto ? "Your photo of this moment" : ""}
-            className="aspect-video max-h-36 w-full object-cover"
-          />
+        {userPhoto ? (
+          <div className="px-4 pt-4">
+            <img
+              src={userPhoto}
+              alt="Your photo of this moment"
+              className="mx-auto block max-h-[28rem] w-auto max-w-full rounded-2xl"
+            />
+          </div>
+        ) : photo ? (
+          <img src={photo} alt="" className="aspect-video max-h-36 w-full object-cover" />
         ) : null}
         <div className="px-4 py-4">
           <div className="flex items-baseline justify-between gap-3">

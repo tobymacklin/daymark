@@ -151,7 +151,7 @@ export default async function AchievementDetailPage({ params }: AchievementPageP
               <img
                 src={`/media/memory/${memory.id}`}
                 alt={`Your photo for ${achievement.title}`}
-                className="aspect-video max-h-80 w-full rounded-2xl object-cover"
+                className="mx-auto block max-h-[28rem] w-auto max-w-full rounded-2xl"
               />
             ) : null}
             {memory?.note ? <MemoryNote note={memory.note} /> : null}

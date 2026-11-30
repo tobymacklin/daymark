@@ -72,7 +72,7 @@ function MemoryPhoto({ memory }: { memory: Memory }) {
     <img
       src={`/media/memory/${memory.id}`}
       alt={`Your photo for ${memory.title.replace(/\.$/, "")}`}
-      className="mt-2 aspect-video max-h-64 w-full rounded-2xl object-cover"
+      className="mx-auto mt-2 block max-h-[28rem] w-auto max-w-full rounded-2xl"
     />
   );
 }

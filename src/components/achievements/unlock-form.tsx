@@ -101,7 +101,7 @@ export function UnlockForm({
           <img
             src={`/media/memory/${state.memoryId}`}
             alt={`Your photo for ${title}`}
-            className="mt-4 aspect-video max-h-64 w-full rounded-2xl object-cover"
+            className="mx-auto mt-4 block max-h-[28rem] w-auto max-w-full rounded-2xl"
           />
         ) : null}
         <div className="mt-4">
