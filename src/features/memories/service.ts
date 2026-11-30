@@ -103,6 +103,17 @@ function toMemory(row: MemoryRow): Memory {
   };
 }
 
+/** Every memory, newest first. The journal needs older months, so this is not capped. */
+export async function listJournalMemories(db: Db, userId: string): Promise<Memory[]> {
+  const rows = await db.query<MemoryRow>(
+    `${MEMORY_SELECT}
+     where m.user_id = $1
+     order by m.occurred_on desc, m.created_at desc`,
+    [userId],
+  );
+  return rows.map(toMemory);
+}
+
 /** Most recent first. */
 export async function listMemories(db: Db, userId: string, limit = 60): Promise<Memory[]> {
   const rows = await db.query<MemoryRow>(
@@ -129,6 +140,17 @@ export async function getMemory(db: Db, userId: string, memoryId: string): Promi
     memoryId,
   ]);
   return row ? toMemory(row) : null;
+}
+
+/** Every date on which the user has at least one memory, oldest first. */
+export async function listMemoryDates(db: Db, userId: string): Promise<LocalDate[]> {
+  const rows = await db.query<{ date: string }>(
+    `select distinct occurred_on::text as date from memory_entries
+     where user_id = $1
+     order by 1`,
+    [userId],
+  );
+  return rows.map((row) => row.date);
 }
 
 /** Dates in the given month on which the user has at least one memory. */

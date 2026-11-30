@@ -80,6 +80,13 @@ export function weekdayIndex(date: LocalDate): number {
   return toUtc(date).getUTCDay();
 }
 
+/** Monday of the week containing `date`. Sunday belongs with the Monday before it. */
+export function startOfWeek(date: LocalDate): LocalDate {
+  const index = weekdayIndex(date);
+  const mondayOffset = index === 0 ? -6 : 1 - index;
+  return addDays(date, mondayOffset);
+}
+
 export function dayOfMonth(date: LocalDate): number {
   return toUtc(date).getUTCDate();
 }

@@ -9,19 +9,12 @@ import type { Memory } from "@/features/memories/service";
 import { MemoryNote } from "@/components/memories/memory-note";
 import { NOTE_MAX_LENGTH } from "@/features/memories/service";
 import { hobbyName } from "@/lib/artwork";
-import { addDays, dayOfMonth, monthName, weekdayIndex, weekdayName, type LocalDate } from "@/lib/dates";
+import { addDays, dayOfMonth, monthName, startOfWeek, weekdayName, type LocalDate } from "@/lib/dates";
 
 const initial: MemoryEditState = {};
 
 type DayGroup = { date: LocalDate; items: Memory[] };
 type WeekGroup = { start: LocalDate; days: DayGroup[] };
-
-/** Monday of the week that contains `date`. Sunday belongs to the week before it. */
-function mondayOf(date: LocalDate): LocalDate {
-  const index = weekdayIndex(date);
-  const mondayOffset = index === 0 ? -6 : 1 - index;
-  return addDays(date, mondayOffset);
-}
 
 function weekRangeLabel(start: LocalDate): string {
   const end = addDays(start, 6);
@@ -35,7 +28,7 @@ function weekRangeLabel(start: LocalDate): string {
 function groupByWeek(memories: Memory[]): WeekGroup[] {
   const weeks: WeekGroup[] = [];
   for (const memory of memories) {
-    const start = mondayOf(memory.date);
+    const start = startOfWeek(memory.date);
     let week = weeks[weeks.length - 1];
     if (!week || week.start !== start) {
       week = { start, days: [] };
@@ -48,8 +41,19 @@ function groupByWeek(memories: Memory[]): WeekGroup[] {
   return weeks;
 }
 
-export function JournalList({ memories }: { memories: Memory[] }) {
+export function JournalList({
+  memories,
+  today,
+  openWeeks,
+  onOpenChange,
+}: {
+  memories: Memory[];
+  today: LocalDate;
+  openWeeks: Record<string, boolean>;
+  onOpenChange: (start: LocalDate, open: boolean) => void;
+}) {
   const weeks = groupByWeek(memories);
+  const currentWeek = startOfWeek(today);
 
   if (weeks.length === 0) {
     return (
@@ -61,15 +65,27 @@ export function JournalList({ memories }: { memories: Memory[] }) {
 
   return (
     <div className="mt-5 space-y-3">
-      {weeks.map((week, index) => (
-        <WeekSection key={week.start} week={week} initiallyOpen={index === 0} />
+      {weeks.map((week) => (
+        <WeekSection
+          key={week.start}
+          week={week}
+          open={openWeeks[week.start] ?? week.start === currentWeek}
+          onOpenChange={(open) => onOpenChange(week.start, open)}
+        />
       ))}
     </div>
   );
 }
 
-function WeekSection({ week, initiallyOpen }: { week: WeekGroup; initiallyOpen: boolean }) {
-  const [open, setOpen] = useState(initiallyOpen);
+function WeekSection({
+  week,
+  open,
+  onOpenChange,
+}: {
+  week: WeekGroup;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const count = week.days.reduce((sum, day) => sum + day.items.length, 0);
 
   return (
@@ -77,7 +93,7 @@ function WeekSection({ week, initiallyOpen }: { week: WeekGroup; initiallyOpen: 
       open={open}
       onToggle={(event) => {
         const next = event.currentTarget.open;
-        setOpen((current) => (current === next ? current : next));
+        if (next !== open) onOpenChange(next);
       }}
       className="overflow-hidden rounded-2xl border border-forest-ink/15"
     >
@@ -109,7 +125,7 @@ function DayGroupView({ group }: { group: DayGroup }) {
   const moments = group.items.filter((item) => item.source.type === "daily_experience");
   const records = group.items.filter((item) => item.source.type === "achievement");
   return (
-    <section>
+    <section id={`memory-day-${group.date}`} className="scroll-mt-4">
       <h2 className="flex items-center gap-3 border-b border-forest-ink/10 pb-2">
         <span className="font-display text-[2.25rem] font-semibold leading-none text-forest-ink">
           {dayOfMonth(group.date)}
